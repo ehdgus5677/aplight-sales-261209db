@@ -1477,7 +1477,7 @@ function syncCarryOver(year, month) {
               <button class="btn btn-danger btn-sm" onclick="delQuote('${esc(q.id)}')">삭제</button>
             </td>
           </tr>`;
-
+ }
     function changeLightStatusDirect(id, newStatus, selectEl) {
     const q = appData.quotes.find(x => x.id === id);
     if (!q) return;
