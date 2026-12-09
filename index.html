@@ -1479,7 +1479,7 @@ function syncCarryOver(year, month) {
             </td>
             <td class="left">${esc(q.memo || '')}</td>
             <td class="no-print">
-              <button class="btn btn-outline btn-sm" onclick="openEditLightModal('${esc(q.id)}')">상세/결과</button>
+              <button class="btn btn-outline btn-sm" onclick="openLightEditModal('${esc(q.id)}')">상세/결과</button>
               <button class="btn btn-danger btn-sm" onclick="delQuote('${esc(q.id)}')">삭제</button>
             </td>
           </tr>`;
