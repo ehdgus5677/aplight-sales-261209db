@@ -979,8 +979,9 @@ function syncCarryOver(year, month) {
     let changed = false;
     const carryList = (srcList, dstList) => {
       (srcList || []).forEach(item => {
-        const tag = `${prevKey}_${item.id}`;
+          const tag = `${prevKey}_${item.id}`;
         const alreadyExists =
+          (curSheet.deletedCarry || []).includes(tag) ||
           dstList.some(x => x.carriedFrom === tag) ||
           curSheet.order.some(x => x.carriedFrom === tag) ||
           curSheet.sales.some(x => x.carriedFrom === tag) ||
