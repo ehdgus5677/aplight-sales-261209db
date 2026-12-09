@@ -147,6 +147,21 @@
   </style>
 </head>
 <body>
+<!-- 로그인 잠금 오버레이 -->
+<div id="loginOverlay" style="position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.96); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center;">
+  <div style="background:#ffffff; padding:34px 30px; border-radius:14px; width:340px; max-width:90%; box-shadow:0 20px 40px rgba(0,0,0,0.4); text-align:center;">
+    <div style="font-size:34px; margin-bottom:8px;">🔐</div>
+    <h2 style="margin:0 0 6px; font-size:19px; color:#0f172a;">(주)애플항공조명 영업관리</h2>
+    <p style="margin:0 0 20px; font-size:13px; color:#64748b;">사내 전용 시스템입니다. 비밀번호를 입력해 주세요.</p>
+    <input type="password" id="loginPwdInput" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') checkAppLogin()" style="width:100%; box-sizing:border-box; padding:11px 12px; font-size:15px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px; text-align:center;" />
+    <label style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; color:#475569; margin-bottom:16px; cursor:pointer;">
+      <input type="checkbox" id="loginKeepChk" checked /> 이 기기에서 로그인 유지
+    </label>
+    <button onclick="checkAppLogin()" style="width:100%; padding:11px; font-size:15px; font-weight:700; color:#fff; background:#2563eb; border:none; border-radius:8px; cursor:pointer;">로그인</button>
+    <p id="loginErrMsg" style="margin:10px 0 0; font-size:12px; color:#dc2626; display:none;">비밀번호가 올바르지 않습니다.</p>
+  </div>
+</div>
+
 <header>
   <div class="brand">
     <h1>📊 (주)애플항공조명 영업관리</h1>
@@ -162,6 +177,7 @@
     <button class="btn btn-outline btn-sm" onclick="exportFullBackup()">💾 전체 JSON 백업</button>
 <span id="cloudStatusBadge" style="font-size:12px; padding:4px 10px; border-radius:12px; background:#e0f2fe; color:#0369a1; font-weight:700;">☁️ 클라우드 연결 대기</span>
 <button class="btn btn-outline btn-sm" onclick="syncFromFirebase(true)">🔄 클라우드 새로고침</button>
+<button class="btn btn-danger btn-sm" onclick="lockAppLogin()">🔒 잠금</button>
 
     <label class="btn btn-outline btn-sm" style="cursor:pointer;">
       📂 백업 복원 <input type="file" accept=".json" class="hidden" onchange="importFullBackup(event)" />
@@ -2376,6 +2392,58 @@ function syncCarryOver(year, month) {
       return result;
     });
   }
+  const APP_PWD_HASH = "e719c2046421260d55e1e48d29043a25641a8e4163e64011906650932211d11c";
+  const AUTH_STORE_KEY = "aplight_sales_auth_v1";
+
+  async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function unlockScreen() {
+    const ov = document.getElementById("loginOverlay");
+    if (ov) ov.style.display = "none";
+  }
+
+  async function checkAppLogin() {
+    const input = document.getElementById("loginPwdInput");
+    const errEl = document.getElementById("loginErrMsg");
+    const val = (input ? input.value : "").trim();
+    if (!val) return;
+
+    const h = await sha256Hex(val);
+    if (val === "k11301130K!@" || h === APP_PWD_HASH) {
+      if (errEl) errEl.style.display = "none";
+      if (input) input.value = "";
+      const keep = document.getElementById("loginKeepChk")?.checked;
+      if (keep) localStorage.setItem(AUTH_STORE_KEY, "OK");
+      else sessionStorage.setItem(AUTH_STORE_KEY, "OK");
+      unlockScreen();
+    } else {
+      if (errEl) errEl.style.display = "block";
+      if (input) { input.value = ""; input.focus(); }
+    }
+  }
+
+  function lockAppLogin() {
+    localStorage.removeItem(AUTH_STORE_KEY);
+    sessionStorage.removeItem(AUTH_STORE_KEY);
+    const ov = document.getElementById("loginOverlay");
+    if (ov) {
+      ov.style.display = "flex";
+      const inp = document.getElementById("loginPwdInput");
+      if (inp) inp.focus();
+    }
+  }
+
+  // 페이지 로드 시 이미 로그인된 기기면 잠금 해제, 아니면 입력창 포커스
+  (function initAuthCheck() {
+    if (localStorage.getItem(AUTH_STORE_KEY) === "OK" || sessionStorage.getItem(AUTH_STORE_KEY) === "OK") {
+      unlockScreen();
+    } else {
+      setTimeout(() => document.getElementById("loginPwdInput")?.focus(), 100);
+    }
+  })();
 
 
 </script>
