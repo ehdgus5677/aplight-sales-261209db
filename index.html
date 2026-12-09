@@ -222,6 +222,7 @@
               <th class="th-sub-month" style="background:#fef08a; color:#854d0e;">계 (확정+예상)</th>
               <th class="th-sub-month">실행 달성률</th>
               <th class="th-sub-month">사업 달성률</th>
+              <th>담당자/연락처</th>, <th>진행사항/결과메모</th>
             </tr>
           </thead>
           <tbody id="dashSummaryBody"></tbody>
@@ -1456,28 +1457,26 @@ function syncCarryOver(year, month) {
     const statuses = ['입찰용', '실행구매', '예산용', '수주완료', '수주실패'];
     const opts = statuses.map(s => `<option value="${s}" ${q.status === s ? 'selected' : ''}>${s}</option>`).join('');
 
-    return `
-      <tr class="${cls}">
-        <td class="no-print"><input type="checkbox" class="light-chk" value="${esc(q.id)}" /></td>
-        <td>${esc(q.id)}</td>
-        <td><strong>${esc(q.client)}</strong></td>
-        <td class="left">${esc(q.site || '-')}</td>
-        <td>${esc(q.contact || '-')}<br><small style="color:#64748b;">${esc(q.phone || '')}</small></td>
-        <td class="left">${esc(q.item)}</td>
-        <td class="right"><strong>${Number(q.amount).toLocaleString()}</strong></td>
-        <td>
-        <td>
-          <select class="status-select ${getBadgeCls(q.status)}" onchange="changeCableStatusDirect('${esc(q.id)}', this.value, this)">
-            ${['입찰용', '실행구매', '예산용', '수주완료', '수주실패'].map(s => `<option value="${s}" ${q.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-          </select>
-        </td>
-        <td class="left" style="max-width:210px; white-space:pre-line;">${esc(q.memo || '')}</td>
-        <td class="no-print">
-          <button class="btn btn-outline btn-sm" onclick="openLightEditModal('${esc(q.id)}')">상세/결과</button>
-          <button class="btn btn-danger btn-sm" onclick="delQuote('${esc(q.id)}')">삭제</button>
-        </td>
-      </tr>`;
-  }
+        return `
+          <tr class="${cls}">
+            <td><input type="checkbox" class="light-chk" value="${esc(q.id)}" onchange="updateBulkDeleteBtn()"></td>
+            <td>${esc(q.id)}</td>
+            <td><strong>${esc(q.client)}</strong></td>
+            <td class="left">${esc(q.site || '-')}</td>
+            <td>${esc(q.contact || '-')}<br><span style="font-size:11px; color:#64748b;">${esc(q.phone || '')}</span></td>
+            <td class="left">${esc(q.item)}</td>
+            <td class="right"><strong>${Number(q.amount).toLocaleString()}</strong></td>
+            <td>
+              <select class="status-select ${getBadgeCls(q.status)}" onchange="changeLightStatusDirect('${esc(q.id)}', this.value, this)">
+                ${opts}
+              </select>
+            </td>
+            <td class="left">${esc(q.memo || '')}</td>
+            <td class="no-print">
+              <button class="btn btn-outline btn-sm" onclick="openEditLightModal('${esc(q.id)}')">상세/결과</button>
+              <button class="btn btn-danger btn-sm" onclick="delQuote('${esc(q.id)}')">삭제</button>
+            </td>
+          </tr>`;
 
     function changeLightStatusDirect(id, newStatus, selectEl) {
     const q = appData.quotes.find(x => x.id === id);
