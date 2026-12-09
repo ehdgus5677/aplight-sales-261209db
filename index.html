@@ -947,12 +947,25 @@ const FIREBASE_DB_URL = "https://" + "aplight-sales-default-rtdb" + ".firebaseio
     return appData.monthlySheets[key];
   }
 
-  function getYearPlan(year) {
-    if (!appData.yearPlans[year]) {
-      appData.yearPlans[year] = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, orderPlan: 0, orderExec: 0, salesPlan: 0, salesExec: 0 }));
+   function getYearPlan(year) {
+    if (!appData.annualPlans) appData.annualPlans = {};
+    const raw = appData.annualPlans[year];
+    if (!raw || !Array.isArray(raw) || raw.length < 12) {
+      const arr = Array.from({ length: 12 }, (_, i) => {
+        const old = (raw && raw[i]) ? raw[i] : {};
+        return {
+          month: i + 1,
+          orderPlan: Number(old.orderPlan || 0),
+          orderExec: Number(old.orderExec || 0),
+          salesPlan: Number(old.salesPlan || 0),
+          salesExec: Number(old.salesExec || 0)
+        };
+      });
+      appData.annualPlans[year] = arr;
     }
-    return appData.yearPlans[year];
+    return appData.annualPlans[year];
   }
+
 
 function syncCarryOver(year, month) {
     const y = Number(year);
