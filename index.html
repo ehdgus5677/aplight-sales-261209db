@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>(주)애플항공조명 통합 영업관리 시스템</title>
+  <script src="https://cloudflare.com"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+    }
+  </script>
+  <style>
+    :root {
+      --navy: #0f172a; --primary: #1d4ed8; --cable: #0f766e; --comp: #7c3aed;
+      --bg: #f1f5f9; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #64748b;
+      --yellow-th: #fef08a; --green-row: #dcfce7; --red-row: #fee2e2;
+    }
+    * { box-sizing: border-box; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
+    header {
+      background: var(--navy); color: #fff; padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 17px; }
+    .brand span { font-size: 11px; background: #334155; padding: 3px 8px; border-radius: 4px; color: #94a3b8; }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 8px 14px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold;
+      cursor: pointer; background: #1e293b; color: #cbd5e1; transition: 0.15s;
+    }
+    .nav-btn:hover { background: #334155; color: #fff; }
+    .nav-btn.active-dash { background: #2563eb; color: #fff; }
+    .nav-btn.active-light { background: #0284c7; color: #fff; }
+    .nav-btn.active-cable { background: var(--cable); color: #fff; }
+    .nav-btn.active-comp { background: var(--comp); color: #fff; }
+    .global-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .container { max-width: 1460px; margin: 16px auto; padding: 0 16px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0;
+    }
+    .panel-header h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .btn {
+      padding: 6px 11px; border: 1px solid transparent; border-radius: 5px; font-size: 12px;
+      font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-cable { background: var(--cable); color: #fff; }
+    .btn-comp { background: var(--comp); color: #fff; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-sm { padding: 3px 7px; font-size: 11px; }
+    input, select, textarea { padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; }
+    .sheet-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .sheet-table th, .sheet-table td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: center; }
+    .sheet-table th { background: #e2e8f0; font-weight: bold; color: #1e293b; }
+    .sheet-table th.yellow-th { background: var(--yellow-th); }
+    .sheet-table td.left { text-align: left; }
+    .sheet-table td.right { text-align: right; font-variant-numeric: tabular-nums; }
+    .sheet-table tr.total-row { background: #f8fafc; font-weight: bold; }
+    .sheet-table tr.row-won { background: var(--green-row); }
+    .sheet-table tr.row-lost { background: var(--red-row); color: #7f1d1d; }
+    .sheet-table tr.row-budget { background: #f8fafc; color: #475569; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+    .badge-won { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-exec { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .badge-bid { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .badge-budget { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .badge-lost { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .badge-urgent { background: #dc2626; color: #fff; }
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .sub-tab-btn { padding: 7px 14px; border: 1px solid var(--border); background: #f8fafc; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .sub-tab-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .site-group-header { background: #e0f2fe !important; font-weight: bold; }
+    .site-group-header td { text-align: left !important; color: #0369a1; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none;
+      justify-content: center; align-items: center; z-index: 999; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 8px; width: 100%; max-width: 860px; max-height: 90vh; overflow-y: auto; padding: 20px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .hidden { display: none !important; }
+    .cable-kpi-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 12px 16px; }
+    .kpi-box .k-label { font-size: 12px; color: #0f766e; font-weight: bold; }
+    .kpi-box .k-val { font-size: 19px; font-weight: bold; color: #115e59; margin-top: 4px; }
+    @media print { header, .no-print { display: none !important; } .container { max-width: 100%; margin: 0; padding: 0; } }
+        /* ★ 최상단 수주/매출 현황 요약표 - 균형 잡힌 슬림 디자인 */
+    .summary-table { border: 2px solid #0f172a; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
+    .summary-table th { padding: 5px 6px; font-size: 12px; border: 1px solid #94a3b8; }
+    .summary-table td { padding: 7px 8px; font-size: 13px; font-weight: 600; border: 1px solid #cbd5e1; text-align: center; }
+    .summary-table th.th-year-group { background: #1e293b; color: #fff; font-size: 13px; letter-spacing: 0.3px; border-right: 3px solid #0f172a; }
+    .summary-table th.th-month-group { background: #1d4ed8; color: #fff; font-size: 13px; letter-spacing: 0.3px; }
+    .summary-table th.th-sub-year { background: #f1f5f9; color: #334155; font-size: 11.5px; }
+    .summary-table th.th-sub-month { background: #eff6ff; color: #1e3a8a; font-size: 11.5px; }
+    /* 4번째 열(누계 달성률) 오른쪽 굵은 구분선을 위에서 아래까지 끊김 없이 연결 */
+    .summary-table thead tr:nth-child(2) th:nth-child(3),
+    .summary-table tbody td:nth-child(4),
+    .summary-table .div-line { border-right: 3px solid #0f172a !important; }
+    .summary-table td.row-label { background: #f8fafc; font-weight: 800; font-size: 13.5px; color: #0f172a; border-right: 2px solid #94a3b8; }
+    .summary-table td.sub-num { color: #64748b; font-weight: 500; font-size: 12.5px; }
+       .summary-table td.hi-order { background: #eff6ff; color: #1d4ed8; font-size: 14.5px; font-weight: 800; }
+    .summary-table td.hi-sales { background: #eff6ff; color: #15803d; font-size: 14.5px; font-weight: 800; }
+    .summary-table td.hi-sum { background: #fefce8; color: #0f172a; font-size: 14.5px; font-weight: 800; border-left: 1.5px solid #cbd5e1; border-right: 1.5px solid #cbd5e1; }
+    .rate-pill { font-size: 13.5px; font-weight: 800; color: #334155; }
+    .rate-pill.good { color: #1d4ed8; }
+    .rate-pill.sales-good { color: #15803d; }
+    /* 각 섹션 하위 헤더 색상 통일 */
+    .summary-table th.th-sub-year { background: #e2e8f0 !important; color: #1e293b !important; }
+    .summary-table th.th-sub-month { background: #dbeafe !important; color: #1e3a8a !important; }
+
+
+
+    /* ★ 6개 상세 표 세로 열(컬럼) 일직선 정렬 */
+    .dash-detail-table { table-layout: fixed; width: 100%; }
+    .dash-detail-table th, .dash-detail-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* ★ 리스트 내 구분(상태) 컬러 드롭다운 스타일 */
+    .status-select {
+      padding: 3px 6px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      text-align: center;
+      outline: none;
+    }
+    .status-select.badge-bid { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+    .status-select.badge-exec { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .status-select.badge-budget { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .status-select.badge-won { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .status-select.badge-lost { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>📊 (주)애플항공조명 영업관리</h1>
+    <span id="lockStatusBadge">작성중</span>
+  </div>
+  <div class="nav-tabs">
+    <button id="tabDash" class="nav-btn active-dash" onclick="switchMainTab('dash')">📈 수주/매출 현황 (항공등)</button>
+    <button id="tabLight" class="nav-btn" onclick="switchMainTab('light')">🚨 항공장애표시등 영업관리</button>
+    <button id="tabCable" class="nav-btn" onclick="switchMainTab('cable')">🔌 케이블 영업관리</button>
+    <button id="tabComp" class="nav-btn" onclick="switchMainTab('comp')">🏆 경쟁사 낙찰가 분석</button>
+  </div>
+  <div class="global-tools">
+    <button class="btn btn-outline btn-sm" onclick="exportFullBackup()">💾 전체 JSON 백업</button>
+<span id="cloudStatusBadge" style="font-size:12px; padding:4px 10px; border-radius:12px; background:#e0f2fe; color:#0369a1; font-weight:700;">☁️ 클라우드 연결 대기</span>
+<button class="btn btn-outline btn-sm" onclick="syncFromFirebase(true)">🔄 클라우드 새로고침</button>
+
+    <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+      📂 백업 복원 <input type="file" accept=".json" class="hidden" onchange="importFullBackup(event)" />
+    </label>
+  </div>
+</header>
+
+<div class="container">
+  <!-- [탭 1] 메인 대시보드: 항공장애표시등 수주/매출 현황 -->
+  <section id="viewDash">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>
+          1. 항공장애표시등 수주/매출 현황
+          <select id="dashYear" onchange="renderDashboard()"></select>
+          <select id="dashMonth" onchange="renderDashboard()"></select>
+        </h2>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="openPlanModal()">📅 1년 사업계획 일괄 설정</button>
+          <button id="btnCloseMonth" class="btn btn-warning" onclick="toggleCloseMonth()">🔒 당월 마감 확정</button>
+          <button class="btn btn-outline" onclick="exportMonthCSV()">📥 당월 마감 CSV</button>
+          <button class="btn btn-outline" onclick="window.print()">🖨️ 인쇄</button>
+        </div>
+      </div>
+
+            <div style="overflow-x:auto; margin-bottom:16px;">
+        <table class="sheet-table summary-table">
+          <thead>
+            <tr>
+              <th rowspan="2" style="width:115px; background:#0f172a; color:#fff; font-size:12.5px;">구분<br><span style="font-weight:normal; font-size:11px; color:#cbd5e1;">(단위: 백만원)</span></th>
+              <th colspan="3" id="thYearTitle" class="th-year-group">2026년도 누계</th>
+              <th colspan="7" id="thMonthTitle" class="th-month-group">당월 실적 (12월)</th>
+            </tr>
+            <tr>
+              <th class="th-sub-year">사업계획</th>
+              <th id="thPrevCum" class="th-sub-year">실적누계 (~11월)</th>
+              <th class="th-sub-year">누계 달성률</th>
+              <th class="th-sub-month">사업계획</th>
+              <th class="th-sub-month">실행계획</th>
+              <th class="th-sub-month" style="background:#bfdbfe;">실적(확정)</th>
+              <th class="th-sub-month">예상</th>
+              <th class="th-sub-month" style="background:#fef08a; color:#854d0e;">계 (확정+예상)</th>
+              <th class="th-sub-month">실행 달성률</th>
+              <th class="th-sub-month">사업 달성률</th>
+            </tr>
+          </thead>
+          <tbody id="dashSummaryBody"></tbody>
+        </table>
+      </div>
+
+       <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:#15803d;">✅ 당월 수주내역 (확정)</strong>
+            <button class="btn btn-primary btn-sm no-print" onclick="addDashRow('order')">+ 수주 추가</button>
+          </div>
+          <table class="sheet-table dash-detail-table">
+            <thead>
+              <tr>
+                <th style="width:19%;">업체명</th>
+                <th style="width:13%;">수주일</th>
+                <th style="width:41%;">내역</th>
+                <th style="width:18%;">금액(원)</th>
+                <th class="no-print" style="width:9%;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDashOrder"></tbody>
+          </table>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:#15803d;">✅ 당월 매출내역 (확정)</strong>
+            <button class="btn btn-primary btn-sm no-print" onclick="addDashRow('sales')">+ 매출 추가</button>
+          </div>
+          <table class="sheet-table dash-detail-table">
+            <thead>
+              <tr>
+                <th style="width:19%;">업체명</th>
+                <th style="width:13%;">발행일</th>
+                <th style="width:41%;">내역</th>
+                <th style="width:18%;">금액(원)</th>
+                <th class="no-print" style="width:9%;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDashSales"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:#b45309;">⏳ 당월 예상 수주</strong>
+            <button class="btn btn-outline btn-sm no-print" onclick="addDashRow('expOrder')">+ 예상 수주 추가</button>
+          </div>
+          <table class="sheet-table dash-detail-table">
+            <thead>
+              <tr>
+                <th class="yellow-th" style="width:19%;">업체명</th>
+                <th class="yellow-th" style="width:54%;">내역</th>
+                <th class="yellow-th" style="width:18%;">금액(원)</th>
+                <th class="yellow-th no-print" style="width:9%;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyExpOrder"></tbody>
+          </table>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:#b45309;">⏳ 당월 예상 매출</strong>
+            <button class="btn btn-outline btn-sm no-print" onclick="addDashRow('expSales')">+ 예상 매출 추가</button>
+          </div>
+          <table class="sheet-table dash-detail-table">
+            <thead>
+              <tr>
+                <th class="yellow-th" style="width:19%;">업체명</th>
+                <th class="yellow-th" style="width:54%;">내역</th>
+                <th class="yellow-th" style="width:18%;">금액(원)</th>
+                <th class="yellow-th no-print" style="width:9%;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyExpSales"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:#1e40af;" id="lblNextOrder">📅 차월 예상 수주</strong>
+            <button class="btn btn-outline btn-sm no-print" onclick="addDashRow('nextOrder')">+ 차월 수주 추가</button>
+          </div>
+          <table class="sheet-table dash-detail-table">
+            <thead>
+              <tr>
+                <th style="width:19%;">업체명</th>
+                <th style="width:54%;">내역</th>
+                <th style="width:18%;">금액(원)</th>
+                <th class="no-print" style="width:9%;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyNextOrder"></tbody>
+          </table>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:#1e40af;" id="lblNextSales">📅 차월 예상 매출</strong>
+            <button class="btn btn-outline btn-sm no-print" onclick="addDashRow('nextSales')">+ 차월 매출 추가</button>
+          </div>
+          <table class="sheet-table dash-detail-table">
+            <thead>
+              <tr>
+                <th style="width:19%;">업체명</th>
+                <th style="width:54%;">내역</th>
+                <th style="width:18%;">금액(원)</th>
+                <th class="no-print" style="width:9%;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyNextSales"></tbody>
+          </table>
+        </div>
+      </div>
+</div>
+  </section>
+  <!-- [탭 2] 항공장애표시등 영업관리 -->
+  <section id="viewLight" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>🚨 항공장애표시등(등기구) 영업관리</h2>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <label class="btn btn-primary" style="cursor:pointer;">
+            📤 이카운트 CSV 주간 병합 업로드
+            <input type="file" accept=".csv" class="hidden" onchange="handleEcountCSV(event)" />
+          </label>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            📥 기존 영업대장 CSV 불러오기
+            <input type="file" accept=".csv" class="hidden" onchange="handleLegacyCSV(event)" />
+          </label>
+          <button class="btn btn-outline" onclick="exportLightCSV()">💾 영업대장 CSV 내보내기</button>
+          <button class="btn btn-success" onclick="openAddLightModal()">+ 수기 견적 등록</button>
+        </div>
+      </div>
+
+      <div class="sub-tabs no-print">
+        <button id="subLightAll" class="sub-tab-btn active" onclick="switchLightSub('all')">📋 전체 견적 리스트 (이카운트 연동)</button>
+        <button id="subLightActive" class="sub-tab-btn" onclick="switchLightSub('active')">⭐ 영업 진행 내역 (핵심 팔로업 장표)</button>
+      </div>
+
+      <!-- 하위 뷰 1: 전체 견적 리스트 -->
+      <div id="lightSubAllView">
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:6px;">
+      <input type="text" id="lightSearch" placeholder="거래처, 현장명, 품목 검색..." style="width:230px;" oninput="renderLightTable()" />
+          <select id="lightYearFilter" onchange="renderLightTable()">
+            <option value="ALL">전체 연도</option>
+            <option value="2026" selected>2026년</option>
+            <option value="2025">2025년</option>
+            <option value="2024">2024년</option>
+          </select>
+          <select id="lightStatusFilter" onchange="renderLightTable()">
+            <option value="ALL">전체 구분</option>
+            <option value="입찰용">입찰용</option>
+            <option value="실행구매">실행구매</option>
+            <option value="예산용">예산용</option>
+            <option value="수주완료">수주완료</option>
+            <option value="수주실패">수주실패</option>
+          </select>
+           <label style="display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;">
+            <input type="checkbox" id="chkGroupSite" onchange="renderLightTable()" />
+            🏢 동일 현장명 묶어보기 (입찰 업체 비교/낙찰 일괄처리)
+          </label>
+          <button class="btn btn-danger btn-sm no-print" onclick="deleteSelectedLightQuotes()">🗑️ 선택 삭제</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th class="no-print" style="width:32px;"><input type="checkbox" id="chkAllLight" onchange="toggleAllLightChk(this)" /></th>
+                <th style="width:105px;">일자-No.</th>
+                <th>거래처명</th>
+                <th>현장명</th>
+                <th>담당자 / 연락처</th>
+                <th>품목명</th>
+                <th style="width:105px;">견적금액</th>
+                <th style="width:90px;">구분</th>
+                <th>진행사항 / 결과메모</th>
+                <th class="no-print" style="width:175px;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="lightAllBody"></tbody>
+          </table>
+        </div>
+ </div>
+      <!-- 하위 뷰 2: 영업 진행 내역 (이미지 양식 그대로) -->
+      <div id="lightSubActiveView" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong>⭐ 항공장애표시등 영업 진행 내역 (중점 관리 리스트)</strong>
+          <button class="btn btn-outline btn-sm no-print" onclick="window.print()">🖨️ 진행내역 인쇄</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">번호</th>
+                <th>거래처</th>
+                <th>현장명</th>
+                <th style="width:95px;">담당자명</th>
+                <th style="width:115px;">연락처</th>
+                <th style="width:105px;">예상금액</th>
+                <th>내역</th>
+                <th>진행 사항</th>
+                <th class="no-print" style="width:110px;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="lightActiveBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- [탭 3] 케이블 영업관리 -->
+  <section id="viewCable" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>
+          🔌 케이블 영업관리
+          <select id="cableMonthFilter" onchange="renderCableView()"></select>
+        </h2>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+         <label class="btn btn-cable" style="cursor:pointer;">
+  📊 케이블 견적서 엑셀 업로드 (.xlsx)
+  <input type="file" accept=".xlsx" multiple style="display:none;" onchange="handleCableExcelUpload(event)" />
+</label>
+
+          <button class="btn btn-outline" onclick="openAddCableModal()">+ 수기 견적 등록</button>
+          <button class="btn btn-outline" onclick="exportCableCSV()">📥 케이블 CSV 내보내기</button>
+        </div>
+      </div>
+
+      <!-- 월별 수주 건수 및 수주 총 금액 요약 바 -->
+      <div class="cable-kpi-bar">
+        <div class="kpi-box">
+          <div class="k-label" id="cableKpiMonthTitle">선택 월 케이블 수주 건수</div>
+          <div class="k-val" id="cableMonthCount">0건</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k-label" id="cableKpiMonthAmtTitle">선택 월 케이블 수주 총 금액</div>
+          <div class="k-val" id="cableMonthAmount">0원</div>
+        </div>
+        <div class="kpi-box">
+          <div class="k-label">연간 누적 케이블 수주 건수 / 총액</div>
+          <div class="k-val" id="cableYearSummary">0건 / 0원</div>
+        </div>
+        <div class="kpi-box" style="background:#fffbeb; border-color:#fde68a;">
+          <div class="k-label" style="color:#b45309;">납기 임박 / 진행중 수주 건</div>
+          <div class="k-val" style="color:#92400e;" id="cablePendingDelivery">0건</div>
+        </div>
+      </div>
+
+      <!-- 1. 견적 진행 사항 -->
+      <div style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong>📋 1. 견적 진행 사항</strong>
+          <select id="cableQuoteFilter" onchange="renderCableView()" class="no-print">
+            <option value="ALL">전체 상태</option>
+            <option value="입찰용">입찰용</option>
+            <option value="구매용">구매용</option>
+            <option value="예산용">예산용</option>
+            <option value="수주완료">수주완료</option>
+            <option value="입찰실패">입찰실패</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">번호</th>
+                <th style="width:95px;">견적일</th>
+                <th>업체명</th>
+                <th>프로젝트</th>
+                <th>내역 (대표 품목 외 N건)</th>
+                <th style="width:110px;">금액(원)</th>
+                <th style="width:80px;">구분</th>
+                <th>진행 사항</th>
+                <th class="no-print" style="width:165px;">수주이관 / 관리</th>
+              </tr>
+            </thead>
+            <tbody id="cableQuoteBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 영업 진행 사항 종합 메모 -->
+      <div style="margin-bottom:20px; background:#f8fafc; padding:12px; border:1px solid #94a3b8; border-radius:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong>📝 영업 진행 사항 종합 메모</strong>
+          <button class="btn btn-cable btn-sm no-print" onclick="saveCableGeneralMemo()">메모 저장</button>
+        </div>
+        <textarea id="cableGeneralMemo" rows="4" style="width:100%; line-height:1.6;" placeholder="* 업체별 입찰 결과 및 대기중 현안 메모를 자유롭게 기록하세요."></textarea>
+      </div>
+
+      <!-- 2. 수주 진행 사항 (납기 집중 관리) -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong>🚚 2. 수주 진행 사항 (수주 업체별 납기 및 생산 철저 관리)</strong>
+          <button class="btn btn-cable btn-sm no-print" onclick="openCableOrderModal()">+ 수주 직접 등록</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th style="width:130px;">업체명 (발주일)</th>
+                <th>프로젝트</th>
+                <th>내역</th>
+                <th style="width:110px;">수주금액(원)</th>
+                <th style="width:110px;">ERP 등록</th>
+                <th style="width:125px;">납기일 (D-Day)</th>
+                <th>생산 진행 현황 / 담당자</th>
+                <th class="no-print" style="width:95px;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="cableOrderBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- [탭 4] 경쟁사 낙찰가 분석 -->
+  <section id="viewComp" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>🏆 경쟁사 낙찰 단가 및 평균 할인율 분석</h2>
+        <button class="btn btn-comp" onclick="openCompModal()">+ 경쟁사 낙찰 데이터 수기 추가</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0; font-size:14px;">📊 경쟁사별 평균 투찰 할인율 요약 (당사 견적 대비)</h3>
+          <table class="sheet-table">
+            <thead>
+              <tr><th>경쟁사명</th><th>분석 건수</th><th>당사 견적 총액</th><th>경쟁사 낙찰 총액</th><th>평균 가격 차이(%)</th></tr>
+            </thead>
+            <tbody id="compSummaryBody"></tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="margin-top:0; font-size:14px;">📋 건별 경쟁사 낙찰 상세 내역</h3>
+          <table class="sheet-table">
+            <thead>
+              <tr><th>일자</th><th>현장명</th><th>경쟁사</th><th>당사 견적가</th><th>경쟁사 낙찰가</th><th>차이(%)</th><th class="no-print">삭제</th></tr>
+            </thead>
+            <tbody id="compDetailBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<!-- 모달 1: 1년 사업계획 일괄 설정 -->
+<div id="modalPlan" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📅 1년 사업계획 및 실행계획 일괄 설정 (단위: 백만원)</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modalPlan')">닫기</button>
+    </div>
+    <div style="margin-bottom:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <span>연간 목표 자동 배분:</span>
+      <input type="number" id="autoOrderYear" placeholder="연간 수주목표(백만)" style="width:140px;" />
+      <input type="number" id="autoSalesYear" placeholder="연간 매출목표(백만)" style="width:140px;" />
+      <button class="btn btn-outline btn-sm" onclick="distributePlanEvenly()">12개월 균등 배분</button>
+    </div>
+    <table class="sheet-table">
+      <thead>
+        <tr><th>월</th><th>수주 사업계획</th><th>수주 실행계획</th><th>매출 사업계획</th><th>매출 실행계획</th></tr>
+      </thead>
+      <tbody id="planTableBody"></tbody>
+    </table>
+    <div style="margin-top:14px; text-align:right;">
+      <button class="btn btn-primary" onclick="saveYearPlan()">저장 및 대시보드 반영</button>
+    </div>
+  </div>
+</div>
+
+<!-- 모달 2: 항공등 견적 상세/진행결과/경쟁사 낙찰 입력 -->
+<div id="modalLightEdit" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🚨 항공장애표시등 견적 상세 및 영업 결과 관리</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modalLightEdit')">닫기</button>
+    </div>
+    <input type="hidden" id="editLightId" />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div><label>일자-No.</label><input type="text" id="elDocNo" style="width:100%;" /></div>
+      <div>
+        <label>소속 탭 지정 (사용자 수동 변경 가능)</label>
+        <select id="elTabCategory" style="width:100%;">
+          <option value="light">🚨 항공장애표시등 (등기구)</option>
+          <option value="cable">🔌 케이블 영업관리로 이동</option>
+        </select>
+      </div>
+      <div><label>거래처명</label><input type="text" id="elClient" style="width:100%;" /></div>
+      <div><label>현장명</label><input type="text" id="elSite" style="width:100%;" /></div>
+      <div><label>거래처 담당자명</label><input type="text" id="elContactName" style="width:100%;" /></div>
+      <div><label>연락처</label><input type="text" id="elContactPhone" style="width:100%;" /></div>
+      <div><label>품목명</label><input type="text" id="elItems" style="width:100%;" /></div>
+      <div><label>견적금액합계 (원)</label><input type="number" id="elAmount" style="width:100%;" /></div>
+      <div>
+        <label>진행 구분</label>
+        <select id="elStatus" style="width:100%;" onchange="toggleCompBox()">
+          <option value="입찰용">입찰용</option>
+          <option value="실행구매">실행구매</option>
+          <option value="예산용">예산용</option>
+          <option value="수주완료">수주완료</option>
+          <option value="수주실패">수주실패</option>
+        </select>
+      </div>
+      <div style="display:flex; align-items:center; padding-top:18px;">
+        <label style="cursor:pointer; font-weight:bold; color:#0284c7;">
+          <input type="checkbox" id="elIsActive" /> ⭐ '영업 진행 내역' 중점 관리 표에 표시
+        </label>
+      </div>
+    </div>
+
+    <!-- 수주실패 시 경쟁사 낙찰가 입력 영역 -->
+    <div id="compInputBox" style="margin-top:12px; padding:12px; background:#faf5ff; border:1px solid #d8b4fe; border-radius:6px;">
+      <strong style="color:#6b21a8;">🏆 경쟁사 낙찰 분석 (수주실패 시 입력하면 평균 할인율 자동 누적)</strong>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px;">
+        <div><label>낙찰 경쟁사명</label><input type="text" id="elCompName" placeholder="예: 한국항공조명" style="width:100%;" /></div>
+        <div><label>경쟁사 낙찰금액(원)</label><input type="number" id="elCompPrice" oninput="calcModalCompDiff()" style="width:100%;" /></div>
+        <div><label>당사 대비 가격차이</label><input type="text" id="elCompDiffPreview" readonly style="width:100%; background:#f3e8ff; font-weight:bold;" /></div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label><strong>📝 진행 사항 및 실행구매 결과 누적 메모</strong></label>
+      <div style="display:flex; gap:6px; margin:6px 0;">
+        <input type="text" id="elNewMemo" placeholder="새 진행 메모 입력 (날짜 자동 붙음)..." style="flex:1;" />
+        <button type="button" class="btn btn-outline btn-sm" onclick="appendLightMemo()">+ 메모 추가</button>
+      </div>
+      <textarea id="elMemoHistory" rows="4" style="width:100%;"></textarea>
+    </div>
+
+    <div style="margin-top:14px; display:flex; justify-content:space-between;">
+      <button class="btn btn-success" onclick="pushLightToDash()">📈 메인 당월 예상수주에 반영</button>
+      <button class="btn btn-primary" onclick="saveLightEdit()">저장하기</button>
+    </div>
+  </div>
+</div>
+<!-- 모달 3: 케이블 PDF 파싱 확인 및 견적 등록 -->
+<div id="modalCableQuote" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔌 케이블 견적 등록 (PDF 자동 파싱 확인 및 수정)</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modalCableQuote')">닫기</button>
+    </div>
+    <input type="hidden" id="editCableQuoteId" />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div><label>견적일자</label><input type="date" id="cqDate" style="width:100%;" /></div>
+      <div>
+        <label>구분</label>
+        <select id="cqType" style="width:100%;">
+          <option value="입찰용">입찰용</option>
+          <option value="구매용">구매용</option>
+          <option value="예산용">예산용</option>
+          <option value="실행구매">실행구매</option>
+          <option value="수주완료">수주완료</option>
+          <option value="입찰실패">입찰실패</option>
+        </select>
+      </div>
+      <div><label>업체명</label><input type="text" id="cqClient" placeholder="예: 기원전기" style="width:100%;" /></div>
+      <div><label>프로젝트명</label><input type="text" id="cqProject" placeholder="예: PNCT 케이블" style="width:100%;" /></div>
+      <div><label>대표 품목 외 수량 (내역)</label><input type="text" id="cqItems" placeholder="예: F-CV 10sq 4C 외 5건" style="width:100%;" /></div>
+      <div><label>견적금액합계 (원)</label><input type="number" id="cqAmount" style="width:100%;" /></div>
+    </div>
+    <div style="margin-top:10px;">
+      <label>진행 사항 메모</label>
+      <input type="text" id="cqNote" placeholder="예: 입찰 결과 확인 예정" style="width:100%;" />
+    </div>
+    <div id="pdfRawBox" class="hidden" style="margin-top:10px;">
+      <label style="font-size:11px; color:#64748b;">PDF 추출 원문 참고:</label>
+      <textarea id="pdfRawText" rows="4" readonly style="width:100%; background:#f8fafc; font-size:11px;"></textarea>
+    </div>
+    <div style="margin-top:14px; text-align:right;">
+      <button class="btn btn-cable" onclick="saveCableQuote()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 모달 4: 케이블 수주 및 납기 관리 등록/수정 -->
+<div id="modalCableOrder" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🚚 케이블 수주 및 납기 상세 관리</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modalCableOrder')">닫기</button>
+    </div>
+    <input type="hidden" id="editCableOrderId" />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div><label>업체명</label><input type="text" id="coClient" style="width:100%;" /></div>
+      <div><label>발주일</label><input type="date" id="coOrderDate" style="width:100%;" /></div>
+      <div><label>프로젝트</label><input type="text" id="coProject" style="width:100%;" /></div>
+      <div><label>수주금액 (원)</label><input type="number" id="coAmount" style="width:100%;" /></div>
+      <div><label>내역 (품목/규격)</label><input type="text" id="coItems" style="width:100%;" /></div>
+      <div><label>납기일 (필수)</label><input type="date" id="coDueDate" style="width:100%;" /></div>
+      <div>
+        <label>ERP 등록 여부</label>
+        <select id="coErpStatus" style="width:100%;">
+          <option value="신기전선 ERP등록 완료">신기전선 ERP등록 완료</option>
+          <option value="ERP 등록 대기">ERP 등록 대기</option>
+          <option value="출하 완료">출하 완료</option>
+        </select>
+      </div>
+      <div><label>생산 진행 현황 / 담당자</label><input type="text" id="coProdNote" placeholder="예: 생산 진행 중 (이참대리)" style="width:100%;" /></div>
+    </div>
+    <div style="margin-top:14px; text-align:right;">
+      <button class="btn btn-cable" onclick="saveCableOrder()">저장하기</button>
+    </div>
+  </div>
+</div>
+<script>
+  const STORAGE_KEY = 'apple_sales_crm_v2';
+
+  let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    yearPlans: {
+      '2026': Array.from({ length: 12 }, (_, i) => ({
+        month: i + 1,
+        orderPlan: i === 11 ? 260 : 526,
+        orderExec: i === 11 ? 150 : 400,
+        salesPlan: i === 11 ? 895 : 437,
+        salesExec: i === 11 ? 150 : 350
+      }))
+    },
+    monthlySheets: {
+      '2026-12': {
+        closed: false,
+        order: [
+          { id: 1, client: '디와이상사', date: '12월 01일', item: '전력케이블 외', amount: 32890000 },
+          { id: 2, client: '알티케이', date: '12월 01일', item: '중광도C형', amount: 770000 },
+          { id: 3, client: '삼우전기', date: '12월 01일', item: '중광도A형', amount: 4400000 },
+          { id: 4, client: '영진전업사', date: '12월 01일', item: '중광도A형', amount: 880000 },
+          { id: 5, client: '서광전기조명', date: '12월 04일', item: '저광도B형', amount: 275000 }
+        ],
+        sales: [
+          { id: 11, client: '알티케이', date: '12월 01일', item: '중광도C형', amount: 770000 },
+          { id: 12, client: '다솔이엔지', date: '12월 02일', item: '제어반 외', amount: 9647000 },
+          { id: 13, client: '엔투비', date: '12월 01일', item: '중광도A형 외', amount: 6512000 }
+        ],
+        expOrder: [
+          { id: 21, client: '알토', item: '착륙구역등 외', amount: 9970000 },
+          { id: 22, client: '세안테크', item: '방폭중광도A형', amount: 5280000 },
+          { id: 23, client: 'SH전기', item: 'UPS 제어반 외', amount: 21758000 },
+          { id: 24, client: '신화전공', item: '헬리포트', amount: 5500000 },
+          { id: 25, client: '전력기기조합', item: '혼합A형 5set', amount: 35000000 }
+        ],
+        nextOrder: [
+          { id: 31, client: '청암기업', item: '고광도A형 외 (서울원)', amount: 17050000 },
+          { id: 32, client: '삼언전공', item: '고광도A형 외 (서울원)', amount: 35860000 },
+          { id: 33, client: '대일전기산업', item: '고광도A형 외 (서울원)', amount: 77000000 }
+        ],
+        expSales: [
+          { id: 41, client: '삼언전공', item: '중광도A형 외', amount: 18700000 },
+          { id: 42, client: '종로전기', item: '중광도A형 외', amount: 6842000 },
+          { id: 43, client: '씨마켓 플레이스', item: '전력 케이블', amount: 19000000 }
+        ],
+        nextSales: []
+      }
+    },
+    quotes: [
+      { id: '20261209-2', tab: 'light', date: '2026-12-09', client: '경우이앤씨', site: '부산 서면 써밋 현장', contact: '김관우 부장', phone: '010-5164-5465', item: '중광도A형 항공장애표시등 외 6건', amount: 27621000, status: '입찰용', isActive: true, memo: '업체선정 완료 / 계약 대기', compName: '', compPrice: 0 },
+      { id: '20261203-4', tab: 'light', date: '2026-12-03', client: '통광', site: '코오롱글로벌_남부권 자원순환시설', contact: '최정수 부장', phone: '010-5164-2709', item: '중광도C형 16', amount: 36696000, status: '입찰용', isActive: false, memo: '입찰 진행중', compName: '', compPrice: 0 },
+      { id: '20261203-5', tab: 'light', date: '2026-12-03', client: '재영전기', site: '코오롱글로벌_남부권 자원순환시설', contact: '한승훈 주임', phone: '010-9940-1372', item: '중광도C형 16', amount: 36696000, status: '입찰용', isActive: false, memo: '입찰 진행중', compName: '', compPrice: 0 },
+      { id: '20261007-6', tab: 'cable', date: '2026-10-07', client: '대전지방조달청', site: '국립생태원 옥외용 전력케이블', contact: '김재헌 주무관', phone: '070-4056-8386', item: 'TFR-CV 185sq * 1C 외 1건', amount: 150179797, status: '입찰용', isActive: false, memo: '입찰 결과 확인 예정', compName: '', compPrice: 0 },
+      { id: '20261015-3', tab: 'cable', date: '2026-10-15', client: '한농솔라파워', site: '태양광 설치공사', contact: '양회용 이사', phone: '010-4642-9415', item: '전력 케이블 외', amount: 28383594, status: '수주완료', isActive: false, memo: '수주완료', compName: '', compPrice: 0 }
+    ],
+    cableOrders: [
+      { id: 501, client: '기원전기', orderDate: '2026-10-22', project: 'PNCT CABLE', item: '10sq 7C', amount: 11411500, erpStatus: '신기전선 ERP등록 완료', dueDate: '2026-12-12', prodNote: '생산 진행 확인 중' },
+      { id: 502, client: '승진이엠씨', orderDate: '2026-10-27', project: 'PNCT CABLE', item: '4sq 4C / 25sq 4C', amount: 17239000, erpStatus: '신기전선 ERP등록 완료', dueDate: '2026-12-20', prodNote: '생산 진행 확인 중 (이창대리)' }
+    ],
+    cableGeneralMemo: '* 대석 이엔씨 : 삼성 현장 입찰 결과 대기 중\n* 조달청 및 입찰 사이트 모니터링 지속'
+  };
+
+    const FIREBASE_DB_URL = "https://firebaseio.com";
+  let firebaseSyncTimer = null;
+
+  function setCloudBadge(text, bg, color) {
+    const el = document.getElementById('cloudStatusBadge');
+    if (el) { el.innerText = text; el.style.background = bg; el.style.color = color; }
+  }
+
+  function saveAll() {
+    appData.updatedAt = Date.now();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+
+    // 연속 수정 시 서버 부하 방지를 위해 0.5초 후 Firebase 클라우드로 자동 저장
+    setCloudBadge('☁️ 저장 중...', '#fef9c3', '#854d0e');
+    clearTimeout(firebaseSyncTimer);
+    firebaseSyncTimer = setTimeout(() => {
+      pushToFirebase();
+    }, 500);
+  }
+
+  async function pushToFirebase() {
+    try {
+      const res = await fetch(FIREBASE_DB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(appData)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      setCloudBadge(`☁️ 클라우드 동기화 완료 (${nowTime})`, '#dcfce7', '#166534');
+    } catch (err) {
+      console.error('Firebase 저장 실패:', err);
+      setCloudBadge('⚠️ 오프라인(로컬 저장됨)', '#fee2e2', '#991b1b');
+    }
+  }
+
+  async function syncFromFirebase(isManual) {
+    setCloudBadge('☁️ 데이터 불러오는 중...', '#e0f2fe', '#0369a1');
+    try {
+      const res = await fetch(FIREBASE_DB_URL);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const cloudData = await res.json();
+
+      // 클라우드가 비어있고 현재 PC에 기존 데이터가 있으면 -> 현재 PC 데이터를 클라우드로 첫 업로드!
+      if (!cloudData || (!cloudData.quotes && !cloudData.monthlySheets)) {
+        if ((appData.quotes && appData.quotes.length > 0) || Object.keys(appData.monthlySheets || {}).length > 0) {
+          await pushToFirebase();
+          if (isManual) alert('현재 PC의 기존 영업 데이터를 Firebase 클라우드에 최초로 업로드했습니다!');
+        } else {
+          setCloudBadge('☁️ 클라우드 연결됨 (데이터 없음)', '#dcfce7', '#166534');
+        }
+        return;
+      }
+
+      // 클라우드에 데이터가 있으면 구조 보완 후 화면 갱신
+      if (!cloudData.quotes) cloudData.quotes = [];
+      if (!cloudData.monthlySheets) cloudData.monthlySheets = {};
+      if (!cloudData.cableOrders) cloudData.cableOrders = [];
+
+      appData = cloudData;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+
+      if (typeof renderDashboard === 'function') renderDashboard();
+      if (typeof renderLightTable === 'function') renderLightTable();
+      if (typeof renderLightActiveTable === 'function') renderLightActiveTable();
+      if (typeof renderCableView === 'function') renderCableView();
+
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      setCloudBadge(`☁️ 클라우드 동기화 완료 (${nowTime})`, '#dcfce7', '#166534');
+      if (isManual) alert('클라우드에서 최신 영업 데이터를 불러왔습니다.');
+    } catch (err) {
+      console.error('Firebase 불러오기 실패:', err);
+      setCloudBadge('⚠️ 클라우드 연결 오류 (규칙 확인)', '#fee2e2', '#991b1b');
+      if (isManual) alert('클라우드 연결에 실패했습니다. Firebase Realtime Database 규칙이 테스트 모드(read/write: true)인지 확인해 주세요.');
+    }
+  }
+
+  // 페이지 열릴 때 자동으로 클라우드와 동기화 실행
+  syncFromFirebase(false);
+
+
+  function esc(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  function switchMainTab(tab) {
+    const map = { dash: 'viewDash', light: 'viewLight', cable: 'viewCable', comp: 'viewComp' };
+    const btnMap = { dash: 'tabDash', light: 'tabLight', cable: 'tabCable', comp: 'tabComp' };
+    Object.keys(map).forEach(k => {
+      document.getElementById(map[k]).classList.toggle('hidden', k !== tab);
+      document.getElementById(btnMap[k]).className = 'nav-btn' + (k === tab ? ' active-' + k : '');
+    });
+    if (tab === 'dash') renderDashboard();
+    if (tab === 'light') renderLightTable();
+    if (tab === 'cable') renderCableView();
+    if (tab === 'comp') renderCompView();
+  }
+  function initDashSelects() {
+    const ySel = document.getElementById('dashYear');
+    const mSel = document.getElementById('dashMonth');
+    if (ySel.options.length === 0) {
+      [2025, 2026, 2027, 2028].forEach(y => {
+        ySel.innerHTML += `<option value="${y}" ${y === 2026 ? 'selected' : ''}>${y}년</option>`;
+      });
+    }
+    if (mSel.options.length === 0) {
+      for (let m = 1; m <= 12; m++) {
+        mSel.innerHTML += `<option value="${m}" ${m === 12 ? 'selected' : ''}>${m}월</option>`;
+      }
+    }
+  }
+
+  function getMonthSheet(year, month) {
+    const key = `${year}-${String(month).padStart(2, '0')}`;
+    if (!appData.monthlySheets[key]) {
+      appData.monthlySheets[key] = { closed: false, order: [], sales: [], expOrder: [], nextOrder: [], expSales: [], nextSales: [] };
+    }
+    return appData.monthlySheets[key];
+  }
+
+  function getYearPlan(year) {
+    if (!appData.yearPlans[year]) {
+      appData.yearPlans[year] = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, orderPlan: 0, orderExec: 0, salesPlan: 0, salesExec: 0 }));
+    }
+    return appData.yearPlans[year];
+  }
+
+function syncCarryOver(year, month) {
+    const y = Number(year);
+    const m = Number(month);
+    const prevY = m === 1 ? y - 1 : y;
+    const prevM = m === 1 ? 12 : m - 1;
+    const prevKey = `${prevY}-${String(prevM).padStart(2, '0')}`;
+    const prevSheet = appData.monthlySheets[prevKey];
+    if (!prevSheet) return;
+
+    const curSheet = getMonthSheet(y, m);
+    if (curSheet.closed) return;
+
+    let changed = false;
+    const carryList = (srcList, dstList) => {
+      (srcList || []).forEach(item => {
+        const tag = `${prevKey}_${item.id}`;
+        const alreadyExists =
+          dstList.some(x => x.carriedFrom === tag) ||
+          curSheet.order.some(x => x.carriedFrom === tag) ||
+          curSheet.sales.some(x => x.carriedFrom === tag) ||
+          curSheet.nextOrder.some(x => x.carriedFrom === tag) ||
+          curSheet.nextSales.some(x => x.carriedFrom === tag);
+
+        if (!alreadyExists) {
+          dstList.push({
+            id: Date.now() + Math.floor(Math.random() * 10000),
+            carriedFrom: tag,
+            client: item.client,
+            item: item.item,
+            amount: item.amount
+          });
+          changed = true;
+        }
+      });
+    };
+
+    carryList(prevSheet.nextOrder, curSheet.expOrder);
+    carryList(prevSheet.nextSales, curSheet.expSales);
+    if (changed) saveAll();
+  }
+
+  function renderDashboard() {
+    initDashSelects();
+    const year = document.getElementById('dashYear').value;
+    const month = Number(document.getElementById('dashMonth').value);
+    const nextM = month === 12 ? 1 : month + 1;
+    syncCarryOver(year, month);
+    const sheet = getMonthSheet(year, month);
+    const plans = getYearPlan(year);
+    const curPlan = plans[month - 1];
+
+    document.getElementById('thYearTitle').innerText = `${year}년도 누계`;
+    document.getElementById('thMonthTitle').innerText = `당월 실적 (${month}월)`;
+    document.getElementById('thPrevCum').innerText = month === 1 ? '실적누계 (전월없음)' : `실적누계 (~${month - 1}월)`;
+    document.getElementById('lblNextOrder').innerText = `📅 차월(${nextM}월) 예상 수주`;
+    document.getElementById('lblNextSales').innerText = `📅 차월(${nextM}월) 예상 매출`;
+
+    document.getElementById('lockStatusBadge').innerText = sheet.closed ? `🔒 ${year}-${month}월 마감확정` : '작성중';
+    document.getElementById('btnCloseMonth').innerText = sheet.closed ? '🔓 당월 마감 해제' : '🔒 당월 마감 확정';
+
+    let prevOrder = 0, prevSales = 0;
+    for (let m = 1; m < month; m++) {
+      const s = getMonthSheet(year, m);
+      prevOrder += s.order.reduce((a, b) => a + Number(b.amount || 0), 0);
+      prevSales += s.sales.reduce((a, b) => a + Number(b.amount || 0), 0);
+    }
+
+    const curOAct = sheet.order.reduce((a, b) => a + Number(b.amount || 0), 0) / 1000000;
+    const curOExp = sheet.expOrder.reduce((a, b) => a + Number(b.amount || 0), 0) / 1000000;
+    const curOSum = curOAct + curOExp;
+
+    const curSAct = sheet.sales.reduce((a, b) => a + Number(b.amount || 0), 0) / 1000000;
+    const curSExp = sheet.expSales.reduce((a, b) => a + Number(b.amount || 0), 0) / 1000000;
+    const curSSum = curSAct + curSExp;
+
+    const yOPlan = plans.reduce((a, b) => a + Number(b.orderPlan || 0), 0);
+    const ySPlan = plans.reduce((a, b) => a + Number(b.salesPlan || 0), 0);
+    const yOCum = (prevOrder / 1000000) + curOAct;
+    const ySCum = (prevSales / 1000000) + curSAct;
+
+    const fmt = v => v === 0 ? '0' : (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
+    const pct = (a, b) => b > 0 ? Math.round((a / b) * 100) + '%' : '-';
+
+             document.getElementById('dashSummaryBody').innerHTML = `
+      <tr style="border-bottom: 2px solid #94a3b8;">
+        <td class="row-label">🔵 수주 금액</td>
+        <td class="sub-num">${fmt(yOPlan)}</td>
+        <td style="font-weight:800; color:#0f172a;">${fmt(yOCum)}</td>
+        <td class="div-line"><span class="rate-pill good">${pct(yOCum, yOPlan)}</span></td>
+        <td class="sub-num">${fmt(curPlan.orderPlan)}</td>
+        <td class="sub-num">${fmt(curPlan.orderExec)}</td>
+        <td class="hi-order">${fmt(curOAct)}</td>
+        <td class="sub-num">${fmt(curOExp)}</td>
+        <td class="hi-sum">${fmt(curOSum)}</td>
+        <td><span class="rate-pill good">${pct(curOSum, curPlan.orderExec)}</span></td>
+        <td><span class="rate-pill">${pct(curOSum, curPlan.orderPlan)}</span></td>
+      </tr>
+      <tr>
+        <td class="row-label">🟢 매출 금액</td>
+        <td class="sub-num">${fmt(ySPlan)}</td>
+        <td style="font-weight:800; color:#0f172a;">${fmt(ySCum)}</td>
+        <td class="div-line"><span class="rate-pill sales-good">${pct(ySCum, ySPlan)}</span></td>
+        <td class="sub-num">${fmt(curPlan.salesPlan)}</td>
+        <td class="sub-num">${fmt(curPlan.salesExec)}</td>
+        <td class="hi-sales">${fmt(curSAct)}</td>
+        <td class="sub-num">${fmt(curSExp)}</td>
+        <td class="hi-sum">${fmt(curSSum)}</td>
+        <td><span class="rate-pill sales-good">${pct(curSSum, curPlan.salesExec)}</span></td>
+        <td><span class="rate-pill">${pct(curSSum, curPlan.salesPlan)}</span></td>
+      </tr>
+    `;
+
+
+
+    renderDashTables(sheet);
+  }
+  let inlineDraft = null;
+  let inlineEdit = null;
+
+  function renderDashTables(sheet) {
+    const drawConfirmed = (list, key, expKey, tbodyId) => {
+      const sum = list.reduce((a, b) => a + Number(b.amount || 0), 0);
+      let rows = list.map(r => {
+        if (inlineEdit && inlineEdit.key === key && inlineEdit.id === r.id && !sheet.closed) {
+          return `
+            <tr style="background:#fef9c3;">
+              <td><input type="text" id="ed_client" value="${esc(r.client)}" style="width:100%;" onkeydown="handleEditKey(event)" /></td>
+              <td><input type="text" id="ed_date" value="${esc(r.date)}" style="width:100%; text-align:center;" onkeydown="handleEditKey(event)" /></td>
+              <td><input type="text" id="ed_item" value="${esc(r.item)}" style="width:100%;" onkeydown="handleEditKey(event)" /></td>
+              <td><input type="number" id="ed_amount" value="${Number(r.amount)}" style="width:100%; text-align:right;" onkeydown="handleEditKey(event)" /></td>
+              <td class="no-print"><button class="btn btn-primary btn-sm" onclick="saveEditRow()">저장</button></td>
+            </tr>
+            <tr class="no-print" style="background:#fefce8;">
+              <td colspan="5" style="text-align:right; padding:4px 8px;">
+                ${key === 'order' ? `<button class="btn btn-success btn-sm" onclick="copyOrderToExpSales(${r.id})">예상 매출로 복사</button>` : ''}
+                <button class="btn btn-warning btn-sm" onclick="unconfirmDashRow('${key}','${expKey}',${r.id})">예상으로 이동</button>
+                <button class="btn btn-danger btn-sm" onclick="delDashRow('${key}', ${r.id})">삭제</button>
+                <button class="btn btn-outline btn-sm" onclick="cancelEditRow()">취소</button>
+              </td>
+            </tr>`;
+        }
+        return `
+          <tr>
+            <td>${esc(r.client)}</td><td>${esc(r.date)}</td><td class="left">${esc(r.item)}</td>
+            <td class="right">${Number(r.amount).toLocaleString()}</td>
+            <td class="no-print"><button class="btn btn-outline btn-sm" onclick="startEditRow('${key}', ${r.id})">수정</button></td>
+          </tr>`;
+      }).join('');
+
+      if (inlineDraft && inlineDraft.key === key && !sheet.closed) {
+        rows += `
+          <tr style="background:#eff6ff;">
+            <td><input type="text" id="in_client" placeholder="업체명" style="width:100%;" onkeydown="handleInlineKey(event)" /></td>
+            <td><input type="text" id="in_date" value="${esc(inlineDraft.defaultDate)}" style="width:100%; text-align:center;" onkeydown="handleInlineKey(event)" /></td>
+            <td><input type="text" id="in_item" placeholder="품목 내역" style="width:100%;" onkeydown="handleInlineKey(event)" /></td>
+            <td><input type="number" id="in_amount" placeholder="금액(원)" style="width:100%; text-align:right;" onkeydown="handleInlineKey(event)" /></td>
+            <td class="no-print"><button class="btn btn-primary btn-sm" onclick="saveInlineRow()">저장</button></td>
+          </tr>
+          <tr class="no-print" style="background:#eff6ff;">
+            <td colspan="5" style="text-align:right; padding:3px 8px;">
+              <button class="btn btn-outline btn-sm" onclick="cancelInlineRow()">입력 취소</button>
+            </td>
+          </tr>`;
+      }
+      document.getElementById(tbodyId).innerHTML = rows + `<tr class="total-row"><td colspan="3">합 계</td><td class="right">${sum.toLocaleString()}</td><td class="no-print"></td></tr>`;
+    };
+    drawConfirmed(sheet.order, 'order', 'expOrder', 'tbodyDashOrder');
+    drawConfirmed(sheet.sales, 'sales', 'expSales', 'tbodyDashSales');
+
+    const drawExp = (list, key, targetKey, moveKey, moveLabel, tbodyId) => {
+      const sum = list.reduce((a, b) => a + Number(b.amount || 0), 0);
+      let rows = list.map(r => {
+        if (inlineEdit && inlineEdit.key === key && inlineEdit.id === r.id && !sheet.closed) {
+          return `
+            <tr style="background:#fef9c3;">
+              <td><input type="text" id="ed_client" value="${esc(r.client)}" style="width:100%;" onkeydown="handleEditKey(event)" /></td>
+              <td><input type="text" id="ed_item" value="${esc(r.item)}" style="width:100%;" onkeydown="handleEditKey(event)" /></td>
+              <td><input type="number" id="ed_amount" value="${Number(r.amount)}" style="width:100%; text-align:right;" onkeydown="handleEditKey(event)" /></td>
+              <td class="no-print"><button class="btn btn-primary btn-sm" onclick="saveEditRow()">저장</button></td>
+            </tr>
+            <tr class="no-print" style="background:#fefce8;">
+              <td colspan="4" style="text-align:right; padding:4px 8px;">
+                ${targetKey ? `<button class="btn btn-success btn-sm" onclick="confirmDashExp('${key}','${targetKey}',${r.id})">확정 처리</button>` : ''}
+                ${moveKey ? `<button class="btn btn-warning btn-sm" onclick="moveDashExp('${key}','${moveKey}',${r.id})">${moveLabel} 이동</button>` : ''}
+                <button class="btn btn-danger btn-sm" onclick="delDashRow('${key}', ${r.id})">삭제</button>
+                <button class="btn btn-outline btn-sm" onclick="cancelEditRow()">취소</button>
+              </td>
+            </tr>`;
+        }
+        return `
+          <tr>
+            <td>${esc(r.client)}</td><td class="left">${esc(r.item)}</td>
+            <td class="right">${Number(r.amount).toLocaleString()}</td>
+            <td class="no-print"><button class="btn btn-outline btn-sm" onclick="startEditRow('${key}', ${r.id})">수정</button></td>
+          </tr>`;
+      }).join('');
+
+      if (inlineDraft && inlineDraft.key === key && !sheet.closed) {
+        rows += `
+          <tr style="background:#fefce8;">
+            <td><input type="text" id="in_client" placeholder="업체명" style="width:100%;" onkeydown="handleInlineKey(event)" /></td>
+            <td><input type="text" id="in_item" placeholder="품목 내역" style="width:100%;" onkeydown="handleInlineKey(event)" /></td>
+            <td><input type="number" id="in_amount" placeholder="금액(원)" style="width:100%; text-align:right;" onkeydown="handleInlineKey(event)" /></td>
+            <td class="no-print"><button class="btn btn-primary btn-sm" onclick="saveInlineRow()">저장</button></td>
+          </tr>
+          <tr class="no-print" style="background:#fefce8;">
+            <td colspan="4" style="text-align:right; padding:3px 8px;">
+              <button class="btn btn-outline btn-sm" onclick="cancelInlineRow()">입력 취소</button>
+            </td>
+          </tr>`;
+      }
+      document.getElementById(tbodyId).innerHTML = rows + `<tr class="total-row"><td colspan="2">합 계</td><td class="right">${sum.toLocaleString()}</td><td class="no-print"></td></tr>`;
+    };
+    drawExp(sheet.expOrder, 'expOrder', 'order', 'nextOrder', '차월로', 'tbodyExpOrder');
+    drawExp(sheet.expSales, 'expSales', 'sales', 'nextSales', '차월로', 'tbodyExpSales');
+    drawExp(sheet.nextOrder, 'nextOrder', null, 'expOrder', '당월로', 'tbodyNextOrder');
+    drawExp(sheet.nextSales, 'nextSales', null, 'expSales', '당월로', 'tbodyNextSales');
+
+    if (inlineDraft) setTimeout(() => { const el = document.getElementById('in_client'); if (el) el.focus(); }, 10);
+    else if (inlineEdit) setTimeout(() => { const el = document.getElementById('ed_client'); if (el) el.focus(); }, 10);
+  }
+
+  function addDashRow(key) {
+    const month = Number(document.getElementById('dashMonth').value);
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, month);
+    if (sheet.closed) return alert('마감 확정된 월입니다.');
+    inlineEdit = null;
+    inlineDraft = { key, defaultDate: `${String(month).padStart(2, '0')}월 ${String(new Date().getDate()).padStart(2, '0')}일` };
+    renderDashTables(sheet);
+  }
+
+  function handleInlineKey(e) {
+    if (e.key === 'Enter') { e.preventDefault(); saveInlineRow(); }
+    if (e.key === 'Escape') { e.preventDefault(); cancelInlineRow(); }
+  }
+
+  function cancelInlineRow() { inlineDraft = null; renderDashboard(); }
+
+  function saveInlineRow() {
+    if (!inlineDraft) return;
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, Number(document.getElementById('dashMonth').value));
+    const client = (document.getElementById('in_client').value || '').trim();
+    if (!client) return alert('업체명을 입력해 주세요.');
+    const dateEl = document.getElementById('in_date');
+    const date = dateEl ? dateEl.value.trim() : inlineDraft.defaultDate;
+    sheet[inlineDraft.key].push({ id: Date.now(), client, date, item: (document.getElementById('in_item').value || '').trim(), amount: Number(document.getElementById('in_amount').value) || 0 });
+    inlineDraft = null; saveAll(); renderDashboard();
+  }
+  function startEditRow(key, id) {
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, Number(document.getElementById('dashMonth').value));
+    if (sheet.closed) return alert('마감 확정된 월입니다.');
+    inlineDraft = null;
+    inlineEdit = { key, id };
+    renderDashTables(sheet);
+  }
+
+  function handleEditKey(e) {
+    if (e.key === 'Enter') { e.preventDefault(); saveEditRow(); }
+    if (e.key === 'Escape') { e.preventDefault(); cancelEditRow(); }
+  }
+
+  function cancelEditRow() { inlineEdit = null; renderDashboard(); }
+
+  function saveEditRow() {
+    if (!inlineEdit) return;
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, Number(document.getElementById('dashMonth').value));
+    const target = sheet[inlineEdit.key].find(x => x.id === inlineEdit.id);
+    if (target) {
+      const client = (document.getElementById('ed_client').value || '').trim();
+      if (!client) return alert('업체명을 입력해 주세요.');
+      target.client = client;
+      const dateEl = document.getElementById('ed_date');
+      if (dateEl) target.date = dateEl.value.trim();
+      target.item = (document.getElementById('ed_item').value || '').trim();
+      target.amount = Number(document.getElementById('ed_amount').value) || 0;
+    }
+    inlineEdit = null; saveAll(); renderDashboard();
+  }
+
+  function delDashRow(key, id) {
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, Number(document.getElementById('dashMonth').value));
+    if (sheet.closed) return alert('마감 확정된 월입니다.');
+    if (!confirm('이 내역을 삭제하시겠습니까?')) return;
+    sheet[key] = sheet[key].filter(x => x.id !== id);
+    inlineEdit = null; saveAll(); renderDashboard();
+  }
+
+  function confirmDashExp(fromKey, toKey, id) {
+    const month = Number(document.getElementById('dashMonth').value);
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, month);
+    if (sheet.closed) return alert('마감 확정된 월입니다.');
+    const idx = sheet[fromKey].findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const item = sheet[fromKey][idx];
+    const date = `${String(month).padStart(2, '0')}월 ${String(new Date().getDate()).padStart(2, '0')}일`;
+    sheet[toKey].push({ id: Date.now(), client: item.client, date, item: item.item, amount: item.amount });
+    sheet[fromKey].splice(idx, 1);
+    inlineEdit = null; saveAll(); renderDashboard();
+  }
+
+  function moveDashExp(fromKey, toKey, id) {
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, Number(document.getElementById('dashMonth').value));
+    if (sheet.closed) return alert('마감 확정된 월입니다.');
+    const idx = sheet[fromKey].findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const item = sheet[fromKey][idx];
+    sheet[toKey].push({ id: Date.now(), client: item.client, item: item.item, amount: item.amount });
+    sheet[fromKey].splice(idx, 1);
+    inlineEdit = null; saveAll(); renderDashboard();
+  }
+
+  function unconfirmDashRow(fromKey, toKey, id) {
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, Number(document.getElementById('dashMonth').value));
+    if (sheet.closed) return alert('마감 확정된 월입니다.');
+    const idx = sheet[fromKey].findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const item = sheet[fromKey][idx];
+    sheet[toKey].push({ id: Date.now(), client: item.client, item: item.item, amount: item.amount });
+    sheet[fromKey].splice(idx, 1);
+    inlineEdit = null; saveAll(); renderDashboard();
+  }
+  function copyOrderToExpSales(id) {
+    const year = document.getElementById('dashYear').value;
+    const month = Number(document.getElementById('dashMonth').value);
+    const sheet = getMonthSheet(year, month);
+    if (sheet.closed) return;
+
+    const item = sheet.order.find(x => x.id === id);
+    if (!item) return;
+
+    // 현재 수정 칸에 입력된 최신 값(업체명/품목/금액)이 있으면 그 값을 반영
+    const clientVal = document.getElementById('ed_client') ? document.getElementById('ed_client').value.trim() : item.client;
+    const itemVal = document.getElementById('ed_item') ? document.getElementById('ed_item').value.trim() : item.item;
+    const amtVal = document.getElementById('ed_amount') ? (Number(document.getElementById('ed_amount').value) || 0) : Number(item.amount || 0);
+
+    sheet.expSales.push({
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      client: clientVal || item.client,
+      item: itemVal || item.item,
+      amount: amtVal
+    });
+
+    inlineEdit = null;
+    saveAll();
+    renderDashboard();
+  }
+
+   
+
+  function confirmDashExp(fromKey, toKey, id) {
+    const month = Number(document.getElementById('dashMonth').value);
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, month);
+    if (sheet.closed) return alert('마감 확정된 월입니다.');
+    const idx = sheet[fromKey].findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const item = sheet[fromKey][idx];
+    const date = `${String(month).padStart(2, '0')}월 ${String(new Date().getDate()).padStart(2, '0')}일`;
+    sheet[toKey].push({ id: Date.now(), client: item.client, date, item: item.item, amount: item.amount });
+    sheet[fromKey].splice(idx, 1);
+    saveAll();
+    renderDashboard();
+  }
+
+  function toggleCloseMonth() {
+    const year = document.getElementById('dashYear').value;
+    const month = Number(document.getElementById('dashMonth').value);
+    const sheet = getMonthSheet(year, month);
+    sheet.closed = !sheet.closed;
+    saveAll();
+    renderDashboard();
+  }
+
+  function exportMonthCSV() {
+    const year = document.getElementById('dashYear').value;
+    const month = Number(document.getElementById('dashMonth').value);
+    const sheet = getMonthSheet(year, month);
+    let csv = `\uFEFF${year}년 ${month}월 수주/매출 마감현황\n구분,업체명,일자,내역,금액(원)\n`;
+    sheet.order.forEach(r => csv += `수주확정,"${r.client}","${r.date}","${r.item}",${r.amount}\n`);
+    sheet.sales.forEach(r => csv += `매출확정,"${r.client}","${r.date}","${r.item}",${r.amount}\n`);
+    sheet.expOrder.forEach(r => csv += `당월예상수주,"${r.client}",,"${r.item}",${r.amount}\n`);
+    sheet.expSales.forEach(r => csv += `당월예상매출,"${r.client}",,"${r.item}",${r.amount}\n`);
+    downloadBlob(csv, `항공등_수주매출현황_${year}년_${month}월.csv`, 'text/csv;charset=utf-8;');
+  }
+
+  function openPlanModal() {
+    const plans = getYearPlan(document.getElementById('dashYear').value);
+    document.getElementById('planTableBody').innerHTML = plans.map((p, i) => `
+      <tr>
+        <td><strong>${p.month}월</strong></td>
+        <td><input type="number" id="pl_op_${i}" value="${p.orderPlan}" style="width:90px;" /></td>
+        <td><input type="number" id="pl_oe_${i}" value="${p.orderExec}" style="width:90px;" /></td>
+        <td><input type="number" id="pl_sp_${i}" value="${p.salesPlan}" style="width:90px;" /></td>
+        <td><input type="number" id="pl_se_${i}" value="${p.salesExec}" style="width:90px;" /></td>
+      </tr>`).join('');
+    document.getElementById('modalPlan').classList.add('open');
+  }
+
+  function distributePlanEvenly() {
+    const o = Number(document.getElementById('autoOrderYear').value) || 0;
+    const s = Number(document.getElementById('autoSalesYear').value) || 0;
+    for (let i = 0; i < 12; i++) {
+      if (o > 0) document.getElementById(`pl_op_${i}`).value = Math.round(o / 12);
+      if (s > 0) document.getElementById(`pl_sp_${i}`).value = Math.round(s / 12);
+    }
+  }
+
+  function saveYearPlan() {
+    const plans = getYearPlan(document.getElementById('dashYear').value);
+    for (let i = 0; i < 12; i++) {
+      plans[i].orderPlan = Number(document.getElementById(`pl_op_${i}`).value) || 0;
+      plans[i].orderExec = Number(document.getElementById(`pl_oe_${i}`).value) || 0;
+      plans[i].salesPlan = Number(document.getElementById(`pl_sp_${i}`).value) || 0;
+      plans[i].salesExec = Number(document.getElementById(`pl_se_${i}`).value) || 0;
+    }
+    saveAll();
+    closeModal('modalPlan');
+    renderDashboard();
+  }
+  function switchLightSub(sub) {
+    document.getElementById('subLightAll').classList.toggle('active', sub === 'all');
+    document.getElementById('subLightActive').classList.toggle('active', sub === 'active');
+    document.getElementById('lightSubAllView').classList.toggle('hidden', sub !== 'all');
+    document.getElementById('lightSubActiveView').classList.toggle('hidden', sub !== 'active');
+    if (sub === 'active') {
+      renderLightActiveTable();
+    } else {
+      renderLightTable();
+    }
+  }
+
+  function getBadgeCls(st) {
+    if (st === '수주완료') return 'badge-won';
+    if (st === '실행구매' || st === '구매용') return 'badge-exec';
+    if (st === '수주실패' || st === '입찰실패') return 'badge-lost';
+    if (st === '예산용') return 'badge-budget';
+    return 'badge-bid';
+  }
+
+    function renderLightTable() {
+    const kw = (document.getElementById('lightSearch').value || '').toLowerCase();
+    const st = document.getElementById('lightStatusFilter').value;
+    const grp = document.getElementById('chkGroupSite').checked;
+
+    const chkAll = document.getElementById('chkAllLight');
+    if (chkAll) chkAll.checked = false;
+
+    let list = appData.quotes.filter(q => q.tab === 'light');
+      const yrEl = document.getElementById('lightYearFilter');
+    const yr = yrEl ? yrEl.value : 'ALL';
+    if (yr !== 'ALL') {
+      list = list.filter(q => (q.date || q.id || '').replace(/\D/g, '').startsWith(yr));
+    }
+
+    list.sort((a, b) => {
+      const parseKey = (idStr) => {
+        const clean = String(idStr || '').replace(/\s+/g, '');
+        const parts = clean.split('-');
+        const dateNum = Number((parts[0] || '').replace(/\D/g, '').padEnd(8, '0')) || 0;
+        const seqNum = Number((parts[1] || '0').replace(/\D/g, '')) || 0;
+        return { dateNum, seqNum };
+      };
+      const ka = parseKey(a.id);
+      const kb = parseKey(b.id);
+      if (kb.dateNum !== ka.dateNum) return kb.dateNum - ka.dateNum;
+      return kb.seqNum - ka.seqNum;
+    });
+    if (st !== 'ALL') list = list.filter(q => q.status === st);
+    if (kw) list = list.filter(q => (q.id + q.client + q.site + q.item + q.memo).toLowerCase().includes(kw));
+
+    const tbody = document.getElementById('lightAllBody');
+    if (!grp) {
+      tbody.innerHTML = list.map(q => drawLightRow(q)).join('');
+    } else {
+      const groups = {};
+      list.forEach(q => {
+        const key = (q.site || '(현장명 미지정)').trim();
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(q);
+      });
+      let html = '';
+      Object.keys(groups).forEach(site => {
+        html += `<tr class="site-group-header"><td colspan="10">🏢 현장명: ${esc(site)} (${groups[site].length}건)</td></tr>`;
+        html += groups[site].map(q => drawLightRow(q)).join('');
+      });
+      tbody.innerHTML = html;
+    }
+  }
+
+    function drawLightRow(q) {
+    const cls = q.status === '수주완료' ? 'row-won' : (q.status === '수주실패' ? 'row-lost' : '');
+    const statuses = ['입찰용', '실행구매', '예산용', '수주완료', '수주실패'];
+    const opts = statuses.map(s => `<option value="${s}" ${q.status === s ? 'selected' : ''}>${s}</option>`).join('');
+
+    return `
+      <tr class="${cls}">
+        <td class="no-print"><input type="checkbox" class="light-chk" value="${esc(q.id)}" /></td>
+        <td>${esc(q.id)}</td>
+        <td><strong>${esc(q.client)}</strong></td>
+        <td class="left">${esc(q.site || '-')}</td>
+        <td>${esc(q.contact || '-')}<br><small style="color:#64748b;">${esc(q.phone || '')}</small></td>
+        <td class="left">${esc(q.item)}</td>
+        <td class="right"><strong>${Number(q.amount).toLocaleString()}</strong></td>
+        <td>
+        <td>
+          <select class="status-select ${getBadgeCls(q.status)}" onchange="changeCableStatusDirect('${esc(q.id)}', this.value, this)">
+            ${['입찰용', '실행구매', '예산용', '수주완료', '수주실패'].map(s => `<option value="${s}" ${q.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td class="left" style="max-width:210px; white-space:pre-line;">${esc(q.memo || '')}</td>
+        <td class="no-print">
+          <button class="btn btn-outline btn-sm" onclick="openLightEditModal('${esc(q.id)}')">상세/결과</button>
+          <button class="btn btn-danger btn-sm" onclick="delQuote('${esc(q.id)}')">삭제</button>
+        </td>
+      </tr>`;
+  }
+
+    function changeLightStatusDirect(id, newStatus, selectEl) {
+    const q = appData.quotes.find(x => x.id === id);
+    if (!q) return;
+    q.status = newStatus;
+
+     if (newStatus === '실행구매') {
+      q.isActive = true;
+    } else {
+      // 예산용, 입찰용, 수주완료, 수주실패로 돌아가면 영업 진행 내역에서 자동 제외
+      q.isActive = false;
+    }
+
+    // 1. 표 전체를 다시 그리지 않고 선택한 그 줄(tr)과 드롭다운 색상만 0.01초 만에 즉시 변경!
+    if (selectEl) {
+      selectEl.className = `status-select ${getBadgeCls(newStatus)}`;
+      const tr = selectEl.closest('tr');
+      if (tr) {
+        tr.className = newStatus === '수주완료' ? 'row-won' : (newStatus === '수주실패' ? 'row-lost' : '');
+      }
+    }
+
+    // 2. 수주완료 선택 시 메인 대시보드 '당월 수주내역(확정)'으로 즉시 자동 이관
+    if (q.tab === 'light' && newStatus === '수주완료') {
+      syncLightWonToDashboard(q);
+    }
+
+    // 3. 저장 및 다른 탭 반영은 화면 멈춤이 없도록 비동기로 처리
+    setTimeout(() => {
+      saveAll();
+      // 현재 상태 필터가 '전체 구분'이 아닐 때만 목록 필터링 갱신
+      const filterVal = document.getElementById('lightStatusFilter')?.value;
+      if (filterVal && filterVal !== 'ALL') {
+        renderLightTable();
+      }
+    }, 10);
+  }
+
+
+
+  function toggleAllLightChk(el) {
+    document.querySelectorAll('.light-chk').forEach(chk => { chk.checked = el.checked; });
+  }
+
+  function deleteSelectedLightQuotes() {
+    const checkedIds = Array.from(document.querySelectorAll('.light-chk:checked')).map(el => el.value);
+    if (checkedIds.length === 0) return alert('삭제할 항목을 먼저 체크박스로 선택해 주세요.');
+    if (!confirm(`선택한 ${checkedIds.length}건을 한 번에 삭제하시겠습니까?`)) return;
+
+    appData.quotes = appData.quotes.filter(q => !checkedIds.includes(q.id));
+    saveAll();
+    renderLightTable();
+  }
+
+
+    function renderLightActiveTable() {
+    const activeList = appData.quotes.filter(q =>
+      q.tab === 'light' &&
+      q.status !== '수주완료' &&
+      q.status !== '수주실패' &&
+      (q.isActive || q.status === '실행구매')
+    );
+
+    // 최신 날짜/전표번호 순 정렬
+    activeList.sort((a, b) => {
+      const parseKey = (idStr) => {
+        const clean = String(idStr || '').replace(/\s+/g, '');
+        const parts = clean.split('-');
+        const dateNum = Number((parts[0] || '').replace(/\D/g, '').padEnd(8, '0')) || 0;
+        const seqNum = Number((parts[1] || '0').replace(/\D/g, '')) || 0;
+        return { dateNum, seqNum };
+      };
+      const ka = parseKey(a.id);
+      const kb = parseKey(b.id);
+      if (kb.dateNum !== ka.dateNum) return kb.dateNum - ka.dateNum;
+      return kb.seqNum - ka.seqNum;
+    });
+
+    const tbody = document.getElementById('lightActiveBody');
+    if (!tbody) return;
+
+    if (activeList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="color:#64748b; padding:16px;">현재 진행 중인 영업 내역이 없습니다.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = activeList.map((q, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${esc(q.client)}</strong></td>
+        <td class="left">${esc(q.site || '-')}</td>
+        <td>${esc(q.contact || '-')}</td>
+        <td>${esc(q.phone || '-')}</td>
+        <td class="right"><strong>${Number(q.amount).toLocaleString()}</strong></td>
+        <td class="left">${esc(q.item)}</td>
+        <td class="left" style="white-space:pre-line;">${esc(q.memo || '')}</td>
+        <td class="no-print">
+          <button class="btn btn-outline btn-sm" onclick="openLightEditModal('${esc(q.id)}')">상세/메모</button>
+          <button class="btn btn-success btn-sm" onclick="changeLightStatusDirect('${esc(q.id)}', '수주완료')">수주완료</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+
+  function toggleLightActive(id, val) {
+    const q = appData.quotes.find(x => x.id === id);
+    if (q) q.isActive = val;
+    saveAll();
+    renderLightActiveTable();
+  }
+
+  function openAddLightModal() {
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const id = `${today}-${Math.floor(Math.random() * 90 + 10)}`;
+    appData.quotes.unshift({ id, tab: 'light', date: new Date().toISOString().slice(0, 10), client: '', site: '', contact: '', phone: '', item: '', amount: 0, status: '입찰용', isActive: false, memo: '', compName: '', compPrice: 0 });
+    openLightEditModal(id);
+  }
+
+  function openLightEditModal(id) {
+    const q = appData.quotes.find(x => x.id === id);
+    if (!q) return;
+    document.getElementById('editLightId').value = q.id;
+    document.getElementById('elDocNo').value = q.id;
+    document.getElementById('elTabCategory').value = q.tab;
+    document.getElementById('elClient').value = q.client;
+    document.getElementById('elSite').value = q.site;
+    document.getElementById('elContactName').value = q.contact;
+    document.getElementById('elContactPhone').value = q.phone;
+    document.getElementById('elItems').value = q.item;
+    document.getElementById('elAmount').value = q.amount;
+    document.getElementById('elStatus').value = q.status;
+    document.getElementById('elIsActive').checked = !!q.isActive;
+    document.getElementById('elCompName').value = q.compName || '';
+    document.getElementById('elCompPrice').value = q.compPrice || '';
+    document.getElementById('elMemoHistory').value = q.memo || '';
+    document.getElementById('elNewMemo').value = '';
+    calcModalCompDiff();
+    document.getElementById('modalLightEdit').classList.add('open');
+  }
+
+  function toggleCompBox() {}
+
+  function calcModalCompDiff() {
+    const our = Number(document.getElementById('elAmount').value) || 0;
+    const comp = Number(document.getElementById('elCompPrice').value) || 0;
+    const el = document.getElementById('elCompDiffPreview');
+    if (our > 0 && comp > 0) {
+      const pct = (((comp - our) / our) * 100).toFixed(1);
+      el.value = `${pct}% (${comp < our ? '경쟁사 저가' : '당사 저가'})`;
+    } else {
+      el.value = '';
+    }
+  }
+
+  function appendLightMemo() {
+    const txt = document.getElementById('elNewMemo').value.trim();
+    if (!txt) return;
+    const d = new Date().toISOString().slice(5, 10);
+    const cur = document.getElementById('elMemoHistory').value.trim();
+    document.getElementById('elMemoHistory').value = (cur ? cur + '\n' : '') + `[${d}] ${txt}`;
+    document.getElementById('elNewMemo').value = '';
+  }
+
+    function saveLightEdit() {
+    const oldId = document.getElementById('editLightId').value;
+    const q = appData.quotes.find(x => x.id === oldId);
+    if (!q) return;
+    q.id = document.getElementById('elDocNo').value.trim() || oldId;
+    q.tab = document.getElementById('elTabCategory').value;
+    q.client = document.getElementById('elClient').value.trim();
+    q.site = document.getElementById('elSite').value.trim();
+    q.contact = document.getElementById('elContactName').value.trim();
+    q.phone = document.getElementById('elContactPhone').value.trim();
+    q.item = document.getElementById('elItems').value.trim();
+    q.amount = Number(document.getElementById('elAmount').value) || 0;
+    q.status = document.getElementById('elStatus').value;
+    q.isActive = document.getElementById('elIsActive').checked;
+ // saveLightEdit 함수 내부 (q.isActive = ... 바로 아래에 추가)
+   if (q.status === '실행구매') {
+      q.isActive = true;
+    } else if (q.status === '수주완료' || q.status === '수주실패') {
+      q.isActive = false;
+    } else {
+      // 모달에서 '실행구매'였다가 '예산용/입찰용'으로 변경한 경우 자동 해제
+      q.isActive = false;
+    }
+    q.compName = document.getElementById('elCompName').value.trim();
+    q.compPrice = Number(document.getElementById('elCompPrice').value) || 0;
+    q.memo = document.getElementById('elMemoHistory').value;
+
+    if (q.status === '실행구매' && q.site) {
+      const others = appData.quotes.filter(x => x.id !== q.id && (x.site || '').trim() === q.site && x.status === '입찰용');
+      if (others.length > 0 && confirm(`동일 현장 [${q.site}]의 나머지 ${others.length}건 입찰 업체들을 일괄 [수주실패] 처리할까요?`)) {
+        others.forEach(o => { o.status = '수주실패'; o.memo = (o.memo ? o.memo + '\n' : '') + `${q.client} 낙찰`; });
+      }
+    }
+
+    // ★ 항공장애표시등 견적이 '수주완료'로 저장되면 메인 대시보드 '당월 수주내역'으로 자동 이관
+    if (q.tab === 'light' && q.status === '수주완료') {
+      syncLightWonToDashboard(q, oldId);
+    }
+
+    saveAll();
+    closeModal('modalLightEdit');
+    renderLightTable();
+    renderLightActiveTable();
+    if (typeof renderDashboard === 'function') renderDashboard();
+  }
+
+  function syncLightWonToDashboard(quote, oldId) {
+    const now = new Date();
+    const year = document.getElementById('dashYear') ? document.getElementById('dashYear').value : String(now.getFullYear());
+    const month = document.getElementById('dashMonth') ? Number(document.getElementById('dashMonth').value) : (now.getMonth() + 1);
+    const sheet = getMonthSheet(year, month);
+
+    if (sheet.closed) {
+      alert(`현재 대시보드(${year}년 ${month}월)가 마감 확정 상태여서 당월 수주내역에 자동 추가되지 않았습니다.`);
+      return;
+    }
+
+    const itemLabel = quote.site ? `[${quote.site}] ${quote.item}` : quote.item;
+    // 중복 방지: 이미 대시보드에 넘어간 건이면 내용/금액만 업데이트
+    const existing = sheet.order.find(x => x.quoteId === quote.id || (oldId && x.quoteId === oldId));
+    if (existing) {
+      existing.quoteId = quote.id;
+      existing.client = quote.client;
+      existing.item = itemLabel;
+      existing.amount = Number(quote.amount) || 0;
+      return;
+    }
+
+    const dateStr = `${String(month).padStart(2, '0')}월 ${String(now.getDate()).padStart(2, '0')}일`;
+    sheet.order.push({
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      quoteId: quote.id,
+      client: quote.client,
+      date: dateStr,
+      item: itemLabel,
+      amount: Number(quote.amount) || 0
+    });
+  }
+
+
+  function pushLightToDash() {
+    const client = document.getElementById('elClient').value.trim();
+    const item = document.getElementById('elItems').value.trim();
+    const amount = Number(document.getElementById('elAmount').value) || 0;
+    const sheet = getMonthSheet(document.getElementById('dashYear').value, Number(document.getElementById('dashMonth').value));
+    sheet.expOrder.push({ id: Date.now(), client, item, amount });
+    saveAll();
+    alert('메인 대시보드의 [당월 예상 수주] 표에 반영되었습니다.');
+  }
+
+  function delQuote(id) {
+    if (!confirm('삭제하시겠습니까?')) return;
+    appData.quotes = appData.quotes.filter(x => x.id !== id);
+    saveAll();
+    renderLightTable();
+    renderCableView();
+  }
+
+  function changeCableStatusDirect(id, newStatus, selectEl) {
+    const q = appData.quotes.find(x => x.id === id);
+    if (!q) return;
+    q.status = newStatus;
+
+    // 1. 표 전체를 다시 그리지 않고 선택한 줄과 드롭다운 색상만 0.01초 만에 즉시 변경
+    if (selectEl) {
+      selectEl.className = `status-select ${getBadgeCls(newStatus)}`;
+      const tr = selectEl.closest('tr');
+      if (tr) {
+        tr.className = newStatus === '수주완료' ? 'row-won' : (newStatus === '수주실패' ? 'row-lost' : '');
+      }
+    }
+
+    // 2. '수주완료' 선택 시 하단 [2. 수주 진행 사항]으로 자동 이관할지 확인 (이미 이관된 건 제외)
+    if (newStatus === '수주완료' && typeof moveCableToOrder === 'function') {
+      const alreadyMoved = (appData.cableOrders || []).some(o => o.quoteId === q.id);
+      if (!alreadyMoved && confirm(`[${q.client}] 건을 하단 [2. 수주 진행 사항]으로 바로 이관할까요?`)) {
+        moveCableToOrder(q.id);
+        return;
+      }
+    }
+
+    setTimeout(() => {
+      saveAll();
+      const filterVal = document.getElementById('cableStatusFilter')?.value;
+      if (filterVal && filterVal !== 'ALL') {
+        renderCableView();
+      }
+    }, 10);
+  }
+
+
+  function parseCSVRow(line) {
+    const out = []; let cur = '', q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') q = !q;
+      else if (c === ',' && !q) { out.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function isCableText(t) {
+    const keys = ['케이블', 'HFIX', 'F-CV', 'TFR', 'UTP', 'STP', 'PNCT', 'CNCO', 'F-GV', 'FR-8', 'FR-3', 'UL2464', '광케이블'];
+    return keys.some(k => (t || '').toUpperCase().includes(k));
+  }
+
+       function handleEcountCSV(e) {
+    const file = e.target.files[0]; if (!file) return;
+
+    const processCSVText = (text) => {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length === 0) return;
+
+      let isEcountRaw = false;
+      let col = { no: 0, client: 1, site: 2, contact: 3, phone: 4, item: 5, amount: 6, status: 7, memo: 8 };
+
+      for (let i = 0; i < Math.min(lines.length, 5); i++) {
+        const hdr = parseCSVRow(lines[i]).map(h => h.replace(/\s+/g, ''));
+        if (hdr.some(h => h.includes('거래처담당') || h.includes('유효기간') || h.includes('견적금액합계'))) {
+          isEcountRaw = true;
+          col = { no: 0, client: 2, contact: 3, phone: 4, site: 5, item: 6, amount: 8, status: 9, memo: -1 };
+          hdr.forEach((h, idx) => {
+            if (h.includes('일자')) col.no = idx;
+            else if (h === '거래처명' || h === '거래처') col.client = idx;
+            else if (h.includes('거래처담당')) col.contact = idx;
+            else if (h.includes('전화번호') || h.includes('연락처')) col.phone = idx;
+            else if (h.includes('프로젝트') || h.includes('현장')) col.site = idx;
+            else if (h.includes('품목명')) col.item = idx;
+            else if (h.includes('견적금액') || h.includes('합계')) col.amount = idx;
+            else if (h.includes('진행상태')) col.status = idx;
+          });
+          break;
+        }
+      }
+
+      let added = 0;
+      lines.forEach(line => {
+        const c = parseCSVRow(line);
+        const no = (c[col.no] || '').replace(/\s+/g, '');
+        if (!/^\d{4}[\/\-]?\d{2}[\/\-]?\d{2}-\d+$/.test(no)) return;
+
+        if (!appData.quotes.some(x => x.id.replace(/\s+/g, '') === no)) {
+          const d = no.replace(/\D/g, '');
+          const clientVal = (c[col.client] || '').trim();
+          const siteVal = (c[col.site] || '').trim();
+          const contactVal = (c[col.contact] || '').trim();
+          const phoneVal = (c[col.phone] || '').trim();
+          const itemVal = (c[col.item] || '').trim();
+          const rawAmt = String(c[col.amount] || '0').replace(/,/g, '');
+          const rawStatus = (c[col.status] || '').trim();
+          const rawMemo = col.memo >= 0 ? (c[col.memo] || '').trim() : '';
+
+          let autoStatus = '입찰용';
+          let extraMemo = rawMemo;
+
+          if (!isEcountRaw && rawStatus) {
+            if (rawStatus === '수주완료' || rawStatus === '낙찰') autoStatus = '수주완료';
+            else if (rawStatus === '실행구매' || rawStatus === '싱행구매' || rawStatus === '구매용') autoStatus = '실행구매';
+            else if (rawStatus === '예산용' || rawStatus === '에산용') autoStatus = '예산용';
+            else if (rawStatus.includes('실패') || rawStatus.includes('낙찰')) {
+              autoStatus = '수주실패';
+              if (rawStatus !== '수주실패' && rawStatus !== '입찰실패') {
+                extraMemo = extraMemo ? `${rawStatus} / ${extraMemo}` : rawStatus;
+              }
+            } else if (rawStatus === '입찰용') {
+              autoStatus = '입찰용';
+            } else {
+              extraMemo = extraMemo ? `${rawStatus} / ${extraMemo}` : rawStatus;
+            }
+          } else {
+            const checkTxt = `${rawStatus} ${siteVal}`;
+            if (checkTxt.includes('예산')) autoStatus = '예산용';
+            else if (checkTxt.includes('실행') || checkTxt.includes('구매')) autoStatus = '실행구매';
+            else if (checkTxt.includes('수주완료') || checkTxt.includes('확정')) autoStatus = '수주완료';
+          }
+
+          appData.quotes.unshift({
+            id: no,
+            tab: 'light',
+            date: d.length >= 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}` : '',
+            client: clientVal,
+            site: siteVal,
+            contact: contactVal,
+            phone: phoneVal,
+            item: itemVal,
+            amount: Math.round(Number(rawAmt) || 0),
+            status: autoStatus,
+            isActive: autoStatus === '실행구매',
+            memo: extraMemo,
+            compName: '',
+            compPrice: 0
+          });
+          added++;
+        }
+      });
+
+      saveAll();
+      renderLightTable();
+      if (typeof renderLightActiveTable === 'function') renderLightActiveTable();
+      alert(`CSV 병합 완료: 항공등 신규 ${added}건 추가`);
+      e.target.value = '';
+    };
+
+    const r = new FileReader();
+    r.onload = ev => {
+      const txt = ev.target.result;
+      if (txt.includes('\uFFFD')) {
+        const r2 = new FileReader();
+        r2.onload = ev2 => processCSVText(ev2.target.result);
+        r2.readAsText(file, 'EUC-KR');
+      } else {
+        processCSVText(txt);
+      }
+    };
+    r.readAsText(file, 'UTF-8');
+  }
+
+
+
+
+
+  function exportLightCSV() {
+    let csv = '\uFEFF일자-No.,거래처명,현장명,담당자,연락처,품목명,견적금액합계,수주여부,진행사항\n';
+    appData.quotes.filter(q => q.tab === 'light').forEach(q => {
+      csv += `"${q.id}","${q.client}","${q.site}","${q.contact}","${q.phone}","${q.item}",${q.amount},"${q.status}","${(q.memo||'').replace(/\n/g,' ')}"\n`;
+    });
+    downloadBlob(csv, `항공등_영업진행대장_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+  }
+    function renderCableView() {
+    const mSel = document.getElementById('cableMonthFilter');
+    const curM = mSel.value;
+    const nowYm = new Date().toISOString().slice(0, 7);
+    const nextD = new Date(); nextD.setMonth(nextD.getMonth() + 1);
+    const nextYm = nextD.toISOString().slice(0, 7);
+
+    const months = new Set(['2026-12', nowYm, nextYm]);
+    appData.quotes.filter(q => q.tab === 'cable').forEach(q => {
+      if (q.date) {
+        const ym = q.date.slice(0, 7);
+        months.add(ym);
+        const [yy, mm] = ym.split('-').map(Number);
+        const ny = mm === 12 ? yy + 1 : yy;
+        const nm = mm === 12 ? 1 : mm + 1;
+        months.add(`${ny}-${String(nm).padStart(2, '0')}`);
+      }
+    });
+    appData.cableOrders.forEach(o => {
+      if (o.orderDate) {
+        const ym = o.orderDate.slice(0, 7);
+        months.add(ym);
+        const [yy, mm] = ym.split('-').map(Number);
+        const ny = mm === 12 ? yy + 1 : yy;
+        const nm = mm === 12 ? 1 : mm + 1;
+        months.add(`${ny}-${String(nm).padStart(2, '0')}`);
+      }
+    });
+
+    mSel.innerHTML = '<option value="ALL">전체 기간</option>' + Array.from(months).sort().reverse().map(m => `<option value="${m}" ${curM === m ? 'selected' : ''}>${m}월</option>`).join('');
+    const fMonth = mSel.value;
+    const qFilter = document.getElementById('cableQuoteFilter').value;
+
+    document.getElementById('cableGeneralMemo').value = appData.cableGeneralMemo || '';
+
+    // 1. 견적 진행 사항: 해당 월 등록 건 + 이전 달 미완료(수주완료/실패 제외) 이월 건
+    let cQuotes = appData.quotes.filter(q => q.tab === 'cable');
+    if (fMonth !== 'ALL') {
+      cQuotes = cQuotes.filter(q => {
+        const qYm = (q.date || '').slice(0, 7);
+        const isClosed = (q.status === '수주완료' || q.status === '입찰실패' || q.status === '수주실패');
+        if (qYm === fMonth) return true;
+        if (qYm && qYm < fMonth && !isClosed) return true;
+        return false;
+      });
+    }
+    if (qFilter !== 'ALL') cQuotes = cQuotes.filter(q => q.status === qFilter);
+
+    document.getElementById('cableQuoteBody').innerHTML = cQuotes.map((q, idx) => {
+      const cls = q.status === '수주완료' ? 'row-won' : (q.status === '입찰실패' || q.status === '수주실패' ? 'row-lost' : (q.status === '예산용' ? 'row-budget' : ''));
+      const isCarried = fMonth !== 'ALL' && (q.date || '').slice(0, 7) < fMonth;
+      const statuses = ['입찰용', '실행구매', '예산용', '수주완료', '수주실패'];
+      const opts = statuses.map(s => `<option value="${s}" ${q.status === s ? 'selected' : ''}>${s}</option>`).join('');
+      return `
+        <tr class="${cls}">
+          <td>${idx + 1}</td>
+          <td>${esc(q.date)}${isCarried ? ' <span class="badge badge-bid" style="font-size:10px;">이월</span>' : ''}</td>
+          <td><strong>${esc(q.client)}</strong></td>
+          <td class="left">${esc(q.site || '-')}</td>
+          <td class="left">${esc(q.item)}</td>
+          <td class="right"><strong>${Number(q.amount).toLocaleString()}</strong></td>
+          <td>
+            <select class="status-select ${getBadgeCls(q.status)}" onchange="changeCableStatusDirect('${esc(q.id)}', this.value, this)">
+              ${opts}
+            </select>
+          </td>
+          <td class="left">${esc(q.memo || '')}</td>
+          <td class="no-print">
+            <button class="btn btn-outline btn-sm" onclick="openEditCableQuote('${esc(q.id)}')">수정</button>
+            <button class="btn btn-cable btn-sm" onclick="promoteCableQuoteToOrder('${esc(q.id)}')">수주이관</button>
+            <button class="btn btn-danger btn-sm" onclick="delQuote('${esc(q.id)}')">삭제</button>
+          </td>
+        </tr>`;
+    }).join('');
+
+    // 상단 KPI 카드는 해당 월 신규 수주 기준 집계
+    const monthNewOrders = fMonth === 'ALL'
+      ? appData.cableOrders
+      : appData.cableOrders.filter(o => (o.orderDate || '').startsWith(fMonth));
+
+    const mAmt = monthNewOrders.reduce((a, b) => a + Number(b.amount || 0), 0);
+    const yAmt = appData.cableOrders.reduce((a, b) => a + Number(b.amount || 0), 0);
+    document.getElementById('cableMonthCount').innerText = `${monthNewOrders.length}건`;
+    document.getElementById('cableMonthAmount').innerText = `${mAmt.toLocaleString()}원`;
+    document.getElementById('cableYearSummary').innerText = `${appData.cableOrders.length}건 / ${yAmt.toLocaleString()}원`;
+
+    // 2. 수주 진행 사항: 해당 월 발주 건 + 이전 달 미완료('출하 완료' 제외) 이월 건
+    let cOrders = appData.cableOrders;
+    if (fMonth !== 'ALL') {
+      cOrders = cOrders.filter(o => {
+        const oYm = (o.orderDate || '').slice(0, 7);
+        const isDone = (o.erpStatus === '출하 완료' || o.erpStatus === '납품 완료');
+        if (oYm === fMonth) return true;
+        if (oYm && oYm < fMonth && !isDone) return true;
+        return false;
+      });
+    }
+
+    let pendingCnt = 0;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+
+
+    document.getElementById('cableOrderBody').innerHTML = cOrders.map(o => {
+      let badge = '';
+      if (o.dueDate && o.erpStatus !== '출하 완료') {
+        pendingCnt++;
+        const d = new Date(o.dueDate); d.setHours(0, 0, 0, 0);
+        const diff = Math.round((d - today) / 86400000);
+        if (diff < 0) badge = `<span class="badge badge-urgent">지연 D+${Math.abs(diff)}</span>`;
+        else if (diff <= 3) badge = `<span class="badge badge-urgent">임박 D-${diff}</span>`;
+        else badge = `<span class="badge badge-exec">D-${diff}</span>`;
+      }
+      return `
+        <tr>
+          <td><strong>${esc(o.client)}</strong><br><small style="color:#64748b;">(${esc(o.orderDate || '-')})</small></td>
+          <td>${esc(o.project || '-')}</td>
+          <td class="left">${esc(o.item)}</td>
+          <td class="right"><strong>${Number(o.amount).toLocaleString()}</strong></td>
+          <td>${esc(o.erpStatus)}</td>
+          <td>${esc(o.dueDate || '-')}<br>${badge}</td>
+          <td class="left">${esc(o.prodNote || '')}</td>
+          <td class="no-print">
+            <button class="btn btn-outline btn-sm" onclick="openCableOrderModal(${o.id})">수정</button>
+            <button class="btn btn-danger btn-sm" onclick="delCableOrder(${o.id})">삭제</button>
+          </td>
+        </tr>`;
+    }).join('');
+    document.getElementById('cablePendingDelivery').innerText = `${pendingCnt}건`;
+  }
+
+  function saveCableGeneralMemo() {
+    appData.cableGeneralMemo = document.getElementById('cableGeneralMemo').value;
+    saveAll(); alert('종합 메모가 저장되었습니다.');
+  }
+
+  function openAddCableModal() {
+    document.getElementById('editCableQuoteId').value = '';
+    document.getElementById('cqDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('cqType').value = '입찰용';
+    document.getElementById('cqClient').value = '';
+    document.getElementById('cqProject').value = '';
+    document.getElementById('cqItems').value = '';
+    document.getElementById('cqAmount').value = '';
+    document.getElementById('cqNote').value = '';
+    document.getElementById('pdfRawBox').classList.add('hidden');
+    document.getElementById('modalCableQuote').classList.add('open');
+  }
+
+  function openEditCableQuote(id) {
+    const q = appData.quotes.find(x => x.id === id); if (!q) return;
+    document.getElementById('editCableQuoteId').value = q.id;
+    document.getElementById('cqDate').value = q.date || '';
+    document.getElementById('cqType').value = q.status;
+    document.getElementById('cqClient').value = q.client;
+    document.getElementById('cqProject').value = q.site;
+    document.getElementById('cqItems').value = q.item;
+    document.getElementById('cqAmount').value = q.amount;
+    document.getElementById('cqNote').value = q.memo;
+    document.getElementById('pdfRawBox').classList.add('hidden');
+    document.getElementById('modalCableQuote').classList.add('open');
+  }
+
+  function saveCableQuote() {
+    const eid = document.getElementById('editCableQuoteId').value;
+    const data = {
+      tab: 'cable',
+      date: document.getElementById('cqDate').value,
+      status: document.getElementById('cqType').value,
+      client: document.getElementById('cqClient').value.trim(),
+      site: document.getElementById('cqProject').value.trim(),
+      item: document.getElementById('cqItems').value.trim(),
+      amount: Number(document.getElementById('cqAmount').value) || 0,
+      memo: document.getElementById('cqNote').value.trim()
+    };
+    if (eid) {
+      const q = appData.quotes.find(x => x.id === eid);
+      if (q) Object.assign(q, data);
+    } else {
+      appData.quotes.unshift({ id: `CB-${Date.now()}`, contact: '', phone: '', isActive: false, compName: '', compPrice: 0, ...data });
+    }
+    saveAll(); closeModal('modalCableQuote'); renderCableView();
+  }
+
+  function promoteCableQuoteToOrder(id) {
+    const q = appData.quotes.find(x => x.id === id); if (!q) return;
+    q.status = '수주완료';
+    appData.cableOrders.unshift({
+      id: Date.now(), client: q.client, orderDate: new Date().toISOString().slice(0, 10),
+      project: q.site, item: q.item, amount: q.amount,
+      erpStatus: 'ERP 등록 대기', dueDate: '', prodNote: '수주 확정 / 납기일 입력 필요'
+    });
+    saveAll(); renderCableView();
+    alert('수주완료 처리 및 하단 [2. 수주 진행 사항] 리스트에 이관되었습니다.');
+  }
+  async function handleCablePDF(e) {
+    const file = e.target.files[0]; if (!file) return;
+    if (!window.pdfjsLib) return alert('PDF 분석 라이브러리가 로드되지 않았습니다.');
+    try {
+      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      let text = '';
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const content = await (await pdf.getPage(p)).getTextContent();
+        text += content.items.map(i => i.str).join(' ') + '\n';
+      }
+      const base = file.name.replace(/\.pdf$/i, '');
+      const cm = text.match(/([가-힣A-Za-z0-9\(\)]+)\s*귀하/) || base.match(/^([^_\-\s]+)/);
+      const nums = (text.match(/\d{1,3}(?:,\d{3})+/g) || []).map(s => Number(s.replace(/,/g, ''))).filter(n => n >= 10000);
+      const im = text.match(/((?:F-CV|HFIX|TFR-CV|PNCT|UTP|STP|F-GV|FR-8|CNCO)[A-Za-z0-9\-\/\s\[\]\*㎟sqSQ]*)/i);
+
+      openAddCableModal();
+      document.getElementById('cqClient').value = cm ? cm[1].trim() : base;
+      document.getElementById('cqProject').value = base;
+      document.getElementById('cqItems').value = im ? `${im[1].trim().slice(0, 35)} 외` : `${base} 외`;
+      document.getElementById('cqAmount').value = nums.length > 0 ? Math.max(...nums) : 0;
+      document.getElementById('pdfRawBox').classList.remove('hidden');
+      document.getElementById('pdfRawText').value = text.slice(0, 1500);
+    } catch (err) { alert('PDF 파싱 오류: ' + err.message); }
+    e.target.value = '';
+  }
+
+  function openCableOrderModal(id = null) {
+    document.getElementById('editCableOrderId').value = id || '';
+    if (id) {
+      const o = appData.cableOrders.find(x => x.id === id);
+      if (o) {
+        document.getElementById('coClient').value = o.client;
+        document.getElementById('coOrderDate').value = o.orderDate;
+        document.getElementById('coProject').value = o.project;
+        document.getElementById('coAmount').value = o.amount;
+        document.getElementById('coItems').value = o.item;
+        document.getElementById('coDueDate').value = o.dueDate;
+        document.getElementById('coErpStatus').value = o.erpStatus;
+        document.getElementById('coProdNote').value = o.prodNote;
+      }
+    } else {
+      document.getElementById('coClient').value = '';
+      document.getElementById('coOrderDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('coProject').value = '';
+      document.getElementById('coAmount').value = '';
+      document.getElementById('coItems').value = '';
+      document.getElementById('coDueDate').value = '';
+      document.getElementById('coErpStatus').value = 'ERP 등록 대기';
+      document.getElementById('coProdNote').value = '';
+    }
+    document.getElementById('modalCableOrder').classList.add('open');
+  }
+
+  function saveCableOrder() {
+    const id = document.getElementById('editCableOrderId').value;
+    const obj = {
+      client: document.getElementById('coClient').value.trim(),
+      orderDate: document.getElementById('coOrderDate').value,
+      project: document.getElementById('coProject').value.trim(),
+      amount: Number(document.getElementById('coAmount').value) || 0,
+      item: document.getElementById('coItems').value.trim(),
+      dueDate: document.getElementById('coDueDate').value,
+      erpStatus: document.getElementById('coErpStatus').value,
+      prodNote: document.getElementById('coProdNote').value.trim()
+    };
+    if (id) {
+      const o = appData.cableOrders.find(x => x.id === Number(id));
+      if (o) Object.assign(o, obj);
+    } else {
+      appData.cableOrders.unshift({ id: Date.now(), ...obj });
+    }
+    saveAll(); closeModal('modalCableOrder'); renderCableView();
+  }
+
+  function delCableOrder(id) {
+    if (!confirm('삭제하시겠습니까?')) return;
+    appData.cableOrders = appData.cableOrders.filter(x => x.id !== id);
+    saveAll(); renderCableView();
+  }
+
+  function exportCableCSV() {
+    let csv = '\uFEFF업체명,발주일,프로젝트,내역,수주금액,ERP등록,납기일,진행현황\n';
+    appData.cableOrders.forEach(o => csv += `"${o.client}","${o.orderDate}","${o.project}","${o.item}",${o.amount},"${o.erpStatus}","${o.dueDate}","${o.prodNote}"\n`);
+    downloadBlob(csv, `케이블_수주납기현황_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+  }
+
+  function renderCompView() {
+    const list = appData.quotes.filter(q => q.compName && Number(q.compPrice) > 0 && Number(q.amount) > 0);
+    const map = {};
+    list.forEach(q => {
+      const k = q.compName.trim();
+      if (!map[k]) map[k] = { cnt: 0, our: 0, comp: 0 };
+      map[k].cnt++; map[k].our += Number(q.amount); map[k].comp += Number(q.compPrice);
+    });
+    document.getElementById('compSummaryBody').innerHTML = Object.keys(map).map(k => {
+      const d = map[k];
+      const pct = (((d.comp - d.our) / d.our) * 100).toFixed(1);
+      return `<tr><td><strong>${esc(k)}</strong></td><td>${d.cnt}건</td><td class="right">${d.our.toLocaleString()}</td><td class="right">${d.comp.toLocaleString()}</td><td style="color:${pct < 0 ? '#dc2626' : '#15803d'}; font-weight:bold;">${pct}%</td></tr>`;
+    }).join('') || '<tr><td colspan="5">등록된 경쟁사 데이터가 없습니다.</td></tr>';
+
+    document.getElementById('compDetailBody').innerHTML = list.map(q => {
+      const pct = (((Number(q.compPrice) - Number(q.amount)) / Number(q.amount)) * 100).toFixed(1);
+      return `<tr><td>${esc(q.date)}</td><td class="left">${esc(q.site||'-')}</td><td><strong>${esc(q.compName)}</strong></td><td class="right">${Number(q.amount).toLocaleString()}</td><td class="right">${Number(q.compPrice).toLocaleString()}</td><td><strong>${pct}%</strong></td><td class="no-print"><button class="btn btn-danger btn-sm" onclick="clearCompData('${esc(q.id)}')">삭제</button></td></tr>`;
+    }).join('');
+  }
+
+  function clearCompData(id) {
+    const q = appData.quotes.find(x => x.id === id);
+    if (q) { q.compName = ''; q.compPrice = 0; }
+    saveAll(); renderCompView();
+  }
+
+  function openCompModal() {
+    openAddLightModal();
+    document.getElementById('elStatus').value = '수주실패';
+  }
+
+  function exportFullBackup() {
+    downloadBlob(JSON.stringify(appData, null, 2), `애플항공조명_전체백업_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+  }
+
+  function importFullBackup(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const p = JSON.parse(ev.target.result);
+        if (!p.quotes || !p.monthlySheets) throw new Error('올바른 백업 파일이 아닙니다.');
+        appData = p; saveAll(); renderDashboard();
+        alert('전체 백업 데이터가 복원되었습니다.');
+      } catch (err) { alert('복원 실패: ' + err.message); }
+    };
+    r.readAsText(file, 'UTF-8'); e.target.value = '';
+  }
+
+  function downloadBlob(content, filename, mime) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = filename; a.click();
+  }
+
+  renderDashboard();
+    async function handleCableExcelUpload(e) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    let added = 0;
+    let skipped = 0;
+
+    for (const file of files) {
+      try {
+        const buf = await file.arrayBuffer();
+        const sheets = await parseCableXlsxAllSheets(buf);
+        if (!sheets || sheets.length === 0) { skipped++; continue; }
+
+        let rows = sheets.find(s =>
+          s.some(r => r && r.some(c => String(c || '').replace(/\s+/g, '').includes('견적서'))) &&
+          s.some(r => r && r.some(c => String(c || '').replace(/\s+/g, '') === '품명'))
+        ) || sheets.find(s =>
+          s.some(r => r && r.some(c => String(c || '').replace(/\s+/g, '') === '품명'))
+        ) || sheets[0];
+
+        let clientName = '';
+        let contactName = '';
+        let projectName = '';
+        let quoteDate = '';
+        let totalAmount = 0;
+        let headerRowIdx = -1;
+        let colMap = { no: 0, name: 1, spec: 2, amount: 7 };
+
+        for (let r = 0; r < Math.min(rows.length, 25); r++) {
+          const row = rows[r] || [];
+          const rowJoined = row.map(c => String(c || '').trim()).join(' ');
+
+          if (!clientName && /(부장|차장|과장|대리|상무|전무|이사|대표|팀장|소장|님|귀하)/.test(rowJoined) && !rowJoined.includes('김동현')) {
+            const cell = row.find(c => /(부장|차장|과장|대리|상무|전무|이사|대표|팀장|소장|님|귀하)/.test(String(c || '')) && !String(c || '').includes('김동현'));
+            if (cell) {
+              const clean = String(cell).replace(/귀하/g, '').trim();
+              const sp = clean.indexOf(' ');
+              if (sp > 0) { clientName = clean.slice(0, sp).trim(); contactName = clean.slice(sp + 1).trim(); }
+              else { clientName = clean; }
+            }
+          }
+
+          if (!projectName && /PROJECT/i.test(rowJoined)) {
+            const cell = row.find(c => /PROJECT/i.test(String(c || '')));
+            if (cell) projectName = String(cell).replace(/^.*PROJECT\s*[:：]?\s*/i, '').trim();
+          }
+
+          if (!quoteDate) {
+            for (let c = 0; c < Math.min(row.length, 5); c++) {
+              const d = parseExcelDateCell(row[c]);
+              if (d) { quoteDate = d; break; }
+            }
+          }
+
+          if (totalAmount === 0 && row.some(c => String(c || '').replace(/\s+/g, '').includes('금액:'))) {
+            for (let c = 0; c < row.length; c++) {
+              const num = Number(String(row[c] || '').replace(/,/g, ''));
+              if (!isNaN(num) && num >= 1000) { totalAmount = Math.round(num); break; }
+            }
+          }
+
+          const compactCells = row.map(c => String(c || '').replace(/\s+/g, ''));
+          if (compactCells.includes('품명') && (compactCells.includes('NO') || compactCells.includes('규격'))) {
+            headerRowIdx = r;
+            compactCells.forEach((h, idx) => {
+              if (h === 'NO') colMap.no = idx;
+              else if (h === '품명') colMap.name = idx;
+              else if (h === '규격') colMap.spec = idx;
+              else if (h.includes('금액')) colMap.amount = idx;
+            });
+            break;
+          }
+        }
+
+        if (!quoteDate) quoteDate = new Date().toISOString().slice(0, 10);
+
+        const items = [];
+        const startR = headerRowIdx >= 0 ? headerRowIdx + 1 : 15;
+        for (let r = startR; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const rowCompact = row.map(c => String(c || '').replace(/\s+/g, '')).join('');
+          if (rowCompact.includes('소계') || rowCompact.includes('합계') || rowCompact.includes('특기사항')) {
+            if (totalAmount === 0) {
+              const nums = row.map(c => Number(String(c || '').replace(/,/g, ''))).filter(n => !isNaN(n) && n >= 1000);
+              if (nums.length > 0) totalAmount = Math.round(nums[0]);
+            }
+            break;
+          }
+          const pName = String(row[colMap.name] || '').trim();
+          const pSpec = String(row[colMap.spec] || '').trim();
+          const pAmt = Number(String(row[colMap.amount] || '0').replace(/,/g, '')) || 0;
+          if (pName && (pAmt > 0 || pSpec)) items.push({ name: pName, spec: pSpec, amount: pAmt });
+        }
+
+        if (totalAmount === 0 && items.length > 0) totalAmount = Math.round(items.reduce((s, x) => s + x.amount, 0));
+        if (!clientName) clientName = file.name.replace(/\.xlsx$/i, '');
+        const firstItem = items.length > 0 ? `${items[0].name} ${items[0].spec}`.trim() : (projectName || '케이블 견적');
+        const summaryItem = items.length > 1 ? `${firstItem} 외 ${items.length - 1}건` : firstItem;
+
+        const isDup = appData.quotes.some(q => q.tab === 'cable' && q.date === quoteDate && q.client === clientName && Number(q.amount) === totalAmount && q.item === summaryItem);
+        if (isDup) { skipped++; continue; }
+
+        appData.quotes.unshift({
+          id: `CB-${quoteDate.replace(/-/g, '')}-${Math.floor(Math.random() * 900 + 100)}`,
+          tab: 'cable', date: quoteDate, client: clientName, site: projectName, contact: contactName, phone: '',
+          item: summaryItem, amount: totalAmount, status: '입찰용', isActive: false, memo: '', compName: '', compPrice: 0
+        });
+        added++;
+      } catch (err) { console.error('엑셀 파싱 오류:', file.name, err); skipped++; }
+    }
+
+    saveAll();
+    if (typeof renderCableView === 'function') renderCableView();
+    alert(`케이블 견적서 엑셀 업로드 완료: 신규 ${added}건 추가` + (skipped > 0 ? ` (중복/제외 ${skipped}건)` : ''));
+    e.target.value = '';
+  }
+  function parseExcelDateCell(val) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    if (/^\d{4}\/\d{2}\/\d{2}/.test(s)) return s.slice(0, 10).replace(/\//g, '-');
+    const num = Number(s);
+    if (!isNaN(num) && num > 40000 && num < 60000) return new Date(Math.round((num - 25569) * 86400 * 1000)).toISOString().slice(0, 10);
+    return '';
+  }
+
+  async function parseCableXlsxAllSheets(arrayBuffer) {
+    const view = new DataView(arrayBuffer), bytes = new Uint8Array(arrayBuffer), dec = new TextDecoder('utf-8'), entries = {};
+    let pos = 0;
+    while (pos + 30 < bytes.length) {
+      if (view.getUint32(pos, true) !== 0x04034b50) break;
+      const flags = view.getUint16(pos + 6, true), method = view.getUint16(pos + 8, true);
+      let compSize = view.getUint32(pos + 18, true);
+      const nameLen = view.getUint16(pos + 26, true), extraLen = view.getUint16(pos + 28, true);
+      const name = dec.decode(bytes.subarray(pos + 30, pos + 30 + nameLen));
+      const dataStart = pos + 30 + nameLen + extraLen;
+      if ((flags & 0x08) !== 0 && compSize === 0) {
+        let scan = dataStart;
+        while (scan + 4 < bytes.length) { if (view.getUint32(scan, true) === 0x08074b50) { compSize = view.getUint32(scan + 8, true); break; } scan++; }
+      }
+      const compData = bytes.subarray(dataStart, dataStart + compSize);
+      if (name.endsWith('.xml')) {
+        if (method === 0) entries[name] = dec.decode(compData);
+        else if (method === 8) {
+          const ds = new DecompressionStream('deflate-raw'), writer = ds.writable.getWriter();
+          writer.write(compData); writer.close();
+          entries[name] = dec.decode(await new Response(ds.readable).arrayBuffer());
+        }
+      }
+      pos = dataStart + compSize + ((flags & 0x08) !== 0 ? 16 : 0);
+    }
+
+    const parser = new DOMParser(), sharedStrings = [];
+    if (entries['xl/sharedStrings.xml']) {
+      parser.parseFromString(entries['xl/sharedStrings.xml'], 'text/xml').querySelectorAll('si').forEach(si => {
+        sharedStrings.push(Array.from(si.querySelectorAll('t')).map(t => t.textContent).join(''));
+      });
+    }
+
+    const colToIdx = (ref) => { let idx = 0; for (const ch of ref.replace(/[0-9]/g, '')) idx = idx * 26 + (ch.charCodeAt(0) - 64); return idx - 1; };
+    const sheetKeys = Object.keys(entries).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => Number(a.replace(/\D/g, '')) - Number(b.replace(/\D/g, '')));
+
+    return sheetKeys.map(key => {
+      const result = [];
+      parser.parseFromString(entries[key], 'text/xml').querySelectorAll('sheetData > row').forEach(rowEl => {
+        const rNum = Number(rowEl.getAttribute('r')) || (result.length + 1), rowArr = [];
+        rowEl.querySelectorAll('c').forEach(cEl => {
+          const cIdx = colToIdx(cEl.getAttribute('r') || 'A1'), type = cEl.getAttribute('t'), vEl = cEl.querySelector('v');
+          rowArr[cIdx] = type === 'inlineStr' ? Array.from(cEl.querySelectorAll('t')).map(t => t.textContent).join('') : (type === 's' ? (sharedStrings[Number(vEl?.textContent)] || '') : (vEl?.textContent || ''));
+        });
+        result[rNum - 1] = rowArr;
+      });
+      return result;
+    });
+  }
+
+
+</script>
+</body>
+</html>
