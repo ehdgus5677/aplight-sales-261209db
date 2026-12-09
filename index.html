@@ -1244,10 +1244,15 @@ function syncCarryOver(year, month) {
     inlineEdit = null; saveAll(); renderDashboard();
   }
 
-  function delDashRow(key, id) {
+    function delDashRow(key, id) {
     const sheet = getMonthSheet(document.getElementById('dashYear').value, Number(document.getElementById('dashMonth').value));
     if (sheet.closed) return alert('마감 확정된 월입니다.');
     if (!confirm('이 내역을 삭제하시겠습니까?')) return;
+    const target = (sheet[key] || []).find(x => x.id === id);
+    if (target && target.carriedFrom) {
+      if (!Array.isArray(sheet.deletedCarry)) sheet.deletedCarry = [];
+      if (!sheet.deletedCarry.includes(target.carriedFrom)) sheet.deletedCarry.push(target.carriedFrom);
+    }
     sheet[key] = sheet[key].filter(x => x.id !== id);
     inlineEdit = null; saveAll(); renderDashboard();
   }
@@ -1260,7 +1265,7 @@ function syncCarryOver(year, month) {
     if (idx === -1) return;
     const item = sheet[fromKey][idx];
     const date = `${String(month).padStart(2, '0')}월 ${String(new Date().getDate()).padStart(2, '0')}일`;
-    sheet[toKey].push({ id: Date.now(), client: item.client, date, item: item.item, amount: item.amount });
+    sheet[toKey].push({ id: Date.now(), carriedFrom: item.carriedFrom || '', client: item.client, date, item: item.item, amount: item.amount });
     sheet[fromKey].splice(idx, 1);
     inlineEdit = null; saveAll(); renderDashboard();
   }
@@ -1271,10 +1276,11 @@ function syncCarryOver(year, month) {
     const idx = sheet[fromKey].findIndex(x => x.id === id);
     if (idx === -1) return;
     const item = sheet[fromKey][idx];
-    sheet[toKey].push({ id: Date.now(), client: item.client, item: item.item, amount: item.amount });
+    sheet[toKey].push({ id: Date.now(), carriedFrom: item.carriedFrom || '', client: item.client, item: item.item, amount: item.amount });
     sheet[fromKey].splice(idx, 1);
     inlineEdit = null; saveAll(); renderDashboard();
   }
+
 
   function unconfirmDashRow(fromKey, toKey, id) {
     const sheet = getMonthSheet(document.getElementById('dashYear').value, Number(document.getElementById('dashMonth').value));
