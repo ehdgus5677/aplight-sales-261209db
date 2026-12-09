@@ -1964,6 +1964,14 @@ function syncCarryOver(year, month) {
       });
     }
     if (qFilter !== 'ALL') cQuotes = cQuotes.filter(q => q.status === qFilter);
+    // 견적일 최신순 자동 정렬 (같은 날짜는 등록/ID 순)
+    cQuotes.sort((a, b) => {
+      const da = String(a.date || '').replace(/\D/g, '');
+      const db = String(b.date || '').replace(/\D/g, '');
+      if (db !== da) return db.localeCompare(da);
+      return String(b.id || '').localeCompare(String(a.id || ''));
+    });
+
 
     document.getElementById('cableQuoteBody').innerHTML = cQuotes.map((q, idx) => {
       const cls = q.status === '수주완료' ? 'row-won' : (q.status === '입찰실패' || q.status === '수주실패' ? 'row-lost' : (q.status === '예산용' ? 'row-budget' : ''));
@@ -2014,6 +2022,12 @@ function syncCarryOver(year, month) {
         return false;
       });
     }
+    cOrders.sort((a, b) => {
+      const da = String(a.orderDate || '').replace(/\D/g, '');
+      const db = String(b.orderDate || '').replace(/\D/g, '');
+      if (db !== da) return db.localeCompare(da);
+      return String(b.id || '').localeCompare(String(a.id || ''));
+    });
 
     let pendingCnt = 0;
     const today = new Date(); today.setHours(0, 0, 0, 0);
