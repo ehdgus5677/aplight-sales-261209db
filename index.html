@@ -853,10 +853,21 @@ const FIREBASE_DB_URL = "https://" + "aplight-sales-default-rtdb" + ".firebaseio
         return;
       }
 
-      // 클라우드에 데이터가 있으면 구조 보완 후 화면 갱신
-      if (!cloudData.quotes) cloudData.quotes = [];
+      // 클라우드에 데이터가 있으면 빈 배열/객체 구조 자동 복원 (Firebase 빈 배열 생략 대응)
+      if (!Array.isArray(cloudData.quotes)) cloudData.quotes = [];
+      if (!Array.isArray(cloudData.cableOrders)) cloudData.cableOrders = [];
       if (!cloudData.monthlySheets) cloudData.monthlySheets = {};
-      if (!cloudData.cableOrders) cloudData.cableOrders = [];
+      if (!cloudData.annualPlans) cloudData.annualPlans = {};
+
+      Object.keys(cloudData.monthlySheets).forEach(ym => {
+        const s = cloudData.monthlySheets[ym] || {};
+        if (!Array.isArray(s.order)) s.order = [];
+        if (!Array.isArray(s.sales)) s.sales = [];
+        if (!Array.isArray(s.expOrder)) s.expOrder = [];
+        if (!Array.isArray(s.expSales)) s.expSales = [];
+        if (!Array.isArray(s.nextSales)) s.nextSales = [];
+        cloudData.monthlySheets[ym] = s;
+      });
 
       appData = cloudData;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
@@ -917,11 +928,22 @@ const FIREBASE_DB_URL = "https://" + "aplight-sales-default-rtdb" + ".firebaseio
     }
   }
 
-  function getMonthSheet(year, month) {
+    function getMonthSheet(year, month) {
     const key = `${year}-${String(month).padStart(2, '0')}`;
+    if (!appData.monthlySheets) appData.monthlySheets = {};
     if (!appData.monthlySheets[key]) {
       appData.monthlySheets[key] = { closed: false, order: [], sales: [], expOrder: [], nextOrder: [], expSales: [], nextSales: [] };
     }
+    const s = appData.monthlySheets[key];
+    if (!Array.isArray(s.order)) s.order = [];
+    if (!Array.isArray(s.sales)) s.sales = [];
+    if (!Array.isArray(s.expOrder)) s.expOrder = [];
+    if (!Array.isArray(s.nextOrder)) s.nextOrder = [];
+    if (!Array.isArray(s.expSales)) s.expSales = [];
+    if (!Array.isArray(s.nextSales)) s.nextSales = [];
+    return s;
+  }
+
     return appData.monthlySheets[key];
   }
 
