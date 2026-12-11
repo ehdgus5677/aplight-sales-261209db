@@ -36,6 +36,7 @@
     .nav-btn.active-light { background: #0284c7; color: #fff; }
     .nav-btn.active-cable { background: var(--cable); color: #fff; }
     .nav-btn.active-comp { background: var(--comp); color: #fff; }
+    .nav-btn.active-trip { background: #b45309; color: #fff; }
     .global-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .container { max-width: 1460px; margin: 16px auto; padding: 0 16px; }
     .panel {
@@ -172,6 +173,8 @@
     <button id="tabLight" class="nav-btn" onclick="switchMainTab('light')">🚨 항공장애표시등 영업관리</button>
     <button id="tabCable" class="nav-btn" onclick="switchMainTab('cable')">🔌 케이블 영업관리</button>
     <button id="tabComp" class="nav-btn" onclick="switchMainTab('comp')">🏆 경쟁사 낙찰가 분석</button>
+    <button id="tabTrip" class="nav-btn" onclick="switchMainTab('trip')">🚗 출장 계획 및 보고</button>
+
   </div>
   <div class="global-tools">
     <button class="btn btn-outline btn-sm" onclick="exportFullBackup()">💾 전체 JSON 백업</button>
@@ -575,6 +578,81 @@
       </div>
     </div>
   </section>
+  <!-- [탭 5] 출장 계획 및 보고 -->
+  <section id="viewTrip" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>
+          🚗 출장 계획 및 결과 보고
+          <select id="tripYearFilter" onchange="renderTripView()"></select>
+          <select id="tripMonthFilter" onchange="renderTripView()">
+            <option value="ALL">전체 월</option>
+            <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option>
+            <option value="04">4월</option><option value="05">5월</option><option value="06">6월</option>
+            <option value="07">7월</option><option value="08">8월</option><option value="09">9월</option>
+            <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+          </select>
+        </h2>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-warning" onclick="openTripModal()">+ 출장 계획/보고 등록</button>
+          <button class="btn btn-outline" onclick="printTripList()">🖨️ 월별 출장보고서 인쇄</button>
+          <button class="btn btn-outline" onclick="exportTripCSV()">💾 출장내역 CSV 내보내기</button>
+        </div>
+      </div>
+
+      <!-- 월별 출장 요약 KPI 바 -->
+      <div class="cable-kpi-bar">
+        <div class="kpi-box" style="background:#fffbeb; border-color:#fde68a;">
+          <div class="k-label" style="color:#b45309;">조회 기간 총 출장 건수</div>
+          <div class="k-val" style="color:#92400e;" id="tripTotalCount">0건</div>
+        </div>
+        <div class="kpi-box" style="background:#eff6ff; border-color:#bfdbfe;">
+          <div class="k-label" style="color:#1d4ed8;">📅 출장 계획중</div>
+          <div class="k-val" style="color:#1e40af;" id="tripPlanCount">0건</div>
+        </div>
+        <div class="kpi-box" style="background:#f0fdf4; border-color:#bbf7d0;">
+          <div class="k-label" style="color:#15803d;">✅ 결과 보고완료</div>
+          <div class="k-val" style="color:#166534;" id="tripDoneCount">0건</div>
+        </div>
+        <div class="kpi-box" style="background:#f8fafc; border-color:#cbd5e1;">
+          <div class="k-label" style="color:#334155;">💰 출장 경비 합계</div>
+          <div class="k-val" style="color:#0f172a;" id="tripTotalCost">0원</div>
+        </div>
+      </div>
+
+      <!-- 검색 및 상태 필터 -->
+      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:6px;">
+        <input type="text" id="tripSearch" placeholder="출장지역, 방문처(거래처), 출장목적 검색..." style="width:260px;" oninput="renderTripView()" />
+        <select id="tripStatusFilter" onchange="renderTripView()">
+          <option value="ALL">전체 상태</option>
+          <option value="계획중">📅 계획중</option>
+          <option value="보고완료">✅ 보고완료</option>
+        </select>
+      </div>
+
+      <!-- 출장 계획 및 보고 리스트 -->
+      <div style="overflow-x:auto;">
+        <table class="sheet-table">
+          <thead>
+            <tr>
+              <th style="width:125px;">출장일자</th>
+              <th style="width:75px;">구분</th>
+              <th style="width:95px;">출장지역</th>
+              <th style="width:150px;">방문처 (거래처/현장)</th>
+              <th style="width:110px;">면담자/연락처</th>
+              <th>출장 목적 (계획)</th>
+              <th>출장 결과 요약 및 향후 조치 (보고)</th>
+              <th style="width:90px;">경비(원)</th>
+              <th style="width:80px;">상태</th>
+              <th class="no-print" style="width:145px;">보고/출력/관리</th>
+            </tr>
+          </thead>
+          <tbody id="tripTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
 </div>
 <!-- 모달 1: 1년 사업계획 일괄 설정 -->
 <div id="modalPlan" class="modal-backdrop">
@@ -736,6 +814,73 @@
     </div>
   </div>
 </div>
+<!-- 모달 5: 출장 계획 및 결과 보고 등록/수정 -->
+<div id="modalTrip" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🚗 출장 계획 및 결과 보고서 작성</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modalTrip')">닫기</button>
+    </div>
+    <input type="hidden" id="editTripId" />
+
+    <div style="background:#eff6ff; padding:10px 12px; border-radius:6px; margin-bottom:12px; border:1px solid #bfdbfe;">
+      <strong style="color:#1e40af; display:block; margin-bottom:8px;">1️⃣ 출장 계획 정보</strong>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div><label>출장 시작일</label><input type="date" id="trStartDate" style="width:100%;" /></div>
+        <div><label>출장 종료일</label><input type="date" id="trEndDate" style="width:100%;" /></div>
+        <div>
+          <label>출장 구분</label>
+          <select id="trType" style="width:100%;">
+            <option value="당일출장">당일출장</option>
+            <option value="1박2일">1박2일</option>
+            <option value="2박3일">2박3일</option>
+            <option value="장기출장">장기출장</option>
+          </select>
+        </div>
+        <div><label>출장 지역</label><input type="text" id="trRegion" placeholder="예: 부산/울산, 전북 전주, 충남 당진" style="width:100%;" /></div>
+        <div><label>방문처 (거래처 / 현장명)</label><input type="text" id="trClient" placeholder="예: 현대삼호 / 부산 서면 현장" style="width:100%;" /></div>
+        <div><label>면담자 및 연락처</label><input type="text" id="trContact" placeholder="예: 김OO 부장 (010-0000-0000)" style="width:100%;" /></div>
+      </div>
+      <div style="margin-top:8px;">
+        <label>출장 목적 (사전 계획)</label>
+        <input type="text" id="trPurpose" placeholder="예: 항공장애표시등 납품 협의 및 현장 설치 위치 실측" style="width:100%;" />
+      </div>
+    </div>
+
+    <div style="background:#f0fdf4; padding:10px 12px; border-radius:6px; border:1px solid #bbf7d0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="color:#166534;">2️⃣ 출장 결과 보고 (출장 후 작성)</strong>
+        <div>
+          <label style="font-weight:bold; color:#166534;">진행 상태: </label>
+          <select id="trStatus" style="font-weight:bold;">
+            <option value="계획중">📅 계획중</option>
+            <option value="보고완료">✅ 보고완료</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label>주요 미팅 및 현장 점검 결과</label>
+        <textarea id="trResult" rows="4" style="width:100%; line-height:1.5;" placeholder="현장 협의 내용, 제품 사양 확정 사항, 특이사항 등을 기록하세요."></textarea>
+      </div>
+      <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px;">
+        <div>
+          <label>향후 조치 계획 (후속 견적/수주 일정)</label>
+          <input type="text" id="trNextAction" placeholder="예: 금주 금요일까지 수정 견적서 발송 예정" style="width:100%;" />
+        </div>
+        <div>
+          <label>출장 경비 합계 (원, 선택입력)</label>
+          <input type="number" id="trCost" placeholder="0" style="width:100%;" />
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+      <button type="button" class="btn btn-outline" onclick="printSingleTripFromModal()">🖨️ 이 건만 보고서 인쇄</button>
+      <button type="button" class="btn btn-warning" onclick="saveTrip()">💾 저장하기</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const STORAGE_KEY = 'apple_sales_crm_v2';
 
@@ -856,9 +1001,10 @@ const FIREBASE_DB_URL = "https://" + "aplight-sales-default-rtdb" + ".firebaseio
       // 클라우드에 데이터가 있으면 빈 배열/객체 구조 자동 복원 (Firebase 빈 배열 생략 대응)
       if (!Array.isArray(cloudData.quotes)) cloudData.quotes = [];
       if (!Array.isArray(cloudData.cableOrders)) cloudData.cableOrders = [];
+
       if (!cloudData.monthlySheets) cloudData.monthlySheets = {};
       if (!cloudData.annualPlans) cloudData.annualPlans = {};
-
+      if (!Array.isArray(cloudData.trips)) cloudData.trips = [];
       Object.keys(cloudData.monthlySheets).forEach(ym => {
         const s = cloudData.monthlySheets[ym] || {};
         if (!Array.isArray(s.order)) s.order = [];
@@ -876,6 +1022,8 @@ const FIREBASE_DB_URL = "https://" + "aplight-sales-default-rtdb" + ".firebaseio
       if (typeof renderLightTable === 'function') renderLightTable();
       if (typeof renderLightActiveTable === 'function') renderLightActiveTable();
       if (typeof renderCableView === 'function') renderCableView();
+      if (typeof renderTripView === 'function') renderTripView();
+
 
       const nowTime = new Date().toTimeString().slice(0, 5);
       setCloudBadge(`☁️ 클라우드 동기화 완료 (${nowTime})`, '#dcfce7', '#166534');
@@ -901,18 +1049,20 @@ const FIREBASE_DB_URL = "https://" + "aplight-sales-default-rtdb" + ".firebaseio
     if (el) el.classList.remove('open');
   }
 
-  function switchMainTab(tab) {
-    const map = { dash: 'viewDash', light: 'viewLight', cable: 'viewCable', comp: 'viewComp' };
-    const btnMap = { dash: 'tabDash', light: 'tabLight', cable: 'tabCable', comp: 'tabComp' };
-    Object.keys(map).forEach(k => {
-      document.getElementById(map[k]).classList.toggle('hidden', k !== tab);
-      document.getElementById(btnMap[k]).className = 'nav-btn' + (k === tab ? ' active-' + k : '');
-    });
-    if (tab === 'dash') renderDashboard();
-    if (tab === 'light') renderLightTable();
-    if (tab === 'cable') renderCableView();
-    if (tab === 'comp') renderCompView();
-  }
+ function switchMainTab(tab) {
+  const map = { dash: 'viewDash', light: 'viewLight', cable: 'viewCable', comp: 'viewComp', trip: 'viewTrip' };
+  const btnMap = { dash: 'tabDash', light: 'tabLight', cable: 'tabCable', comp: 'tabComp', trip: 'tabTrip' };
+  Object.keys(map).forEach(k => {
+    document.getElementById(map[k]).classList.toggle('hidden', k !== tab);
+    document.getElementById(btnMap[k]).className = 'nav-btn' + (k === tab ? ' active-' + k : '');
+  });
+  if (tab === 'dash') renderDashboard();
+  if (tab === 'light') renderLightTable();
+  if (tab === 'cable') renderCableView();
+  if (tab === 'comp') renderCompView();
+  if (tab === 'trip') renderTripView();
+}
+
   function initDashSelects() {
     const ySel = document.getElementById('dashYear');
     const mSel = document.getElementById('dashMonth');
@@ -2494,6 +2644,260 @@ function syncCarryOver(year, month) {
       setTimeout(() => document.getElementById("loginPwdInput")?.focus(), 100);
     }
   })();
+  // ==========================================
+  // [탭 5] 출장 계획 및 결과 보고 기능 (Part 1)
+  // ==========================================
+  function initTripSelects() {
+    const ySel = document.getElementById('tripYearFilter');
+    if (!ySel || ySel.options.length > 0) return;
+    const curYear = String(new Date().getFullYear());
+    ['ALL', '2025', '2026', '2027', '2028'].forEach(y => {
+      const label = y === 'ALL' ? '전체 연도' : `${y}년`;
+      ySel.innerHTML += `<option value="${y}" ${y === curYear ? 'selected' : ''}>${label}</option>`;
+    });
+    const mSel = document.getElementById('tripMonthFilter');
+    if (mSel) {
+      mSel.value = String(new Date().getMonth() + 1).padStart(2, '0');
+    }
+  }
+
+  function renderTripView() {
+    initTripSelects();
+    if (!Array.isArray(appData.trips)) appData.trips = [];
+
+    const yVal = document.getElementById('tripYearFilter').value;
+    const mVal = document.getElementById('tripMonthFilter').value;
+    const stVal = document.getElementById('tripStatusFilter').value;
+    const kw = (document.getElementById('tripSearch').value || '').toLowerCase();
+
+    let list = [...appData.trips];
+
+    if (yVal !== 'ALL') {
+      list = list.filter(t => (t.startDate || '').startsWith(yVal));
+    }
+    if (mVal !== 'ALL') {
+      list = list.filter(t => (t.startDate || '').slice(5, 7) === mVal);
+    }
+    if (stVal !== 'ALL') {
+      list = list.filter(t => t.status === stVal);
+    }
+    if (kw) {
+      list = list.filter(t =>
+        ((t.region || '') + (t.client || '') + (t.contact || '') + (t.purpose || '') + (t.result || '') + (t.nextAction || '')).toLowerCase().includes(kw)
+      );
+    }
+
+    list.sort((a, b) => {
+      const da = (a.startDate || '').replace(/\D/g, '');
+      const db = (b.startDate || '').replace(/\D/g, '');
+      if (db !== da) return db.localeCompare(da);
+      return Number(b.id || 0) - Number(a.id || 0);
+    });
+
+    const planCnt = list.filter(t => t.status === '계획중').length;
+    const doneCnt = list.filter(t => t.status === '보고완료').length;
+    const totalCost = list.reduce((acc, cur) => acc + Number(cur.cost || 0), 0);
+
+    document.getElementById('tripTotalCount').innerText = `${list.length}건`;
+    document.getElementById('tripPlanCount').innerText = `${planCnt}건`;
+    document.getElementById('tripDoneCount').innerText = `${doneCnt}건`;
+    document.getElementById('tripTotalCost').innerText = `${totalCost.toLocaleString()}원`;
+
+    const tbody = document.getElementById('tripTableBody');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" style="padding:24px; color:#64748b;">선택한 기간에 등록된 출장 계획/보고 내역이 없습니다.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(t => {
+      const dateDisp = (!t.endDate || t.startDate === t.endDate)
+        ? esc(t.startDate)
+        : `${esc(t.startDate)}<br><span style="font-size:11px; color:#64748b;">~ ${esc(t.endDate)}</span>`;
+      const rowCls = t.status === '보고완료' ? 'row-won' : '';
+      const badge = t.status === '보고완료'
+        ? `<span class="badge badge-won">✅ 보고완료</span>`
+        : `<span class="badge badge-bid">📅 계획중</span>`;
+      const resultHtml = t.result
+        ? `<div style="white-space:pre-line;">${esc(t.result)}</div>${t.nextAction ? `<div style="margin-top:4px; font-size:11px; color:#1d4ed8; font-weight:bold;">▶ 조치: ${esc(t.nextAction)}</div>` : ''}`
+        : `<span style="color:#94a3b8; font-size:11px;">(출장 후 결과 보고 작성)</span>`;
+
+      return `
+        <tr class="${rowCls}">
+          <td><strong>${dateDisp}</strong></td>
+          <td>${esc(t.type || '당일출장')}</td>
+          <td><strong>${esc(t.region || '-')}</strong></td>
+          <td class="left"><strong>${esc(t.client || '-')}</strong></td>
+          <td>${esc(t.contact || '-')}</td>
+          <td class="left">${esc(t.purpose || '-')}</td>
+          <td class="left">${resultHtml}</td>
+          <td class="right">${Number(t.cost || 0) > 0 ? Number(t.cost).toLocaleString() : '-'}</td>
+          <td>${badge}</td>
+          <td class="no-print">
+            <button class="btn btn-outline btn-sm" onclick="openTripModal(${t.id})">${t.status === '계획중' ? '보고작성' : '상세/수정'}</button>
+            <button class="btn btn-outline btn-sm" onclick="printSingleTrip(${t.id})" title="개별 출장보고서 인쇄">🖨️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTrip(${t.id})">삭제</button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function openTripModal(id) {
+    if (!Array.isArray(appData.trips)) appData.trips = [];
+    const today = new Date().toISOString().slice(0, 10);
+    if (id) {
+      const t = appData.trips.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('editTripId').value = t.id;
+      document.getElementById('trStartDate').value = t.startDate || today;
+      document.getElementById('trEndDate').value = t.endDate || t.startDate || today;
+      document.getElementById('trType').value = t.type || '당일출장';
+      document.getElementById('trRegion').value = t.region || '';
+      document.getElementById('trClient').value = t.client || '';
+      document.getElementById('trContact').value = t.contact || '';
+      document.getElementById('trPurpose').value = t.purpose || '';
+      document.getElementById('trStatus').value = t.status || '계획중';
+      document.getElementById('trResult').value = t.result || '';
+      document.getElementById('trNextAction').value = t.nextAction || '';
+      document.getElementById('trCost').value = t.cost || '';
+    } else {
+      document.getElementById('editTripId').value = '';
+      document.getElementById('trStartDate').value = today;
+      document.getElementById('trEndDate').value = today;
+      document.getElementById('trType').value = '당일출장';
+      document.getElementById('trRegion').value = '';
+      document.getElementById('trClient').value = '';
+      document.getElementById('trContact').value = '';
+      document.getElementById('trPurpose').value = '';
+      document.getElementById('trStatus').value = '계획중';
+      document.getElementById('trResult').value = '';
+      document.getElementById('trNextAction').value = '';
+      document.getElementById('trCost').value = '';
+    }
+    document.getElementById('modalTrip').classList.add('open');
+  }
+
+  function saveTrip() {
+    if (!Array.isArray(appData.trips)) appData.trips = [];
+    const startDate = document.getElementById('trStartDate').value;
+    const client = document.getElementById('trClient').value.trim();
+    if (!startDate) return alert('출장 시작일을 입력해 주세요.');
+    if (!client) return alert('방문처(거래처 또는 현장명)를 입력해 주세요.');
+
+    const endDate = document.getElementById('trEndDate').value || startDate;
+    const resultText = document.getElementById('trResult').value.trim();
+    let status = document.getElementById('trStatus').value;
+    if (resultText && status === '계획중' && confirm('출장 결과 내용이 입력되었습니다. 상태를 [보고완료]로 변경할까요?')) {
+      status = '보고완료';
+    }
+
+    const obj = {
+      id: document.getElementById('editTripId').value ? Number(document.getElementById('editTripId').value) : Date.now(),
+      startDate,
+      endDate,
+      type: document.getElementById('trType').value,
+      region: document.getElementById('trRegion').value.trim(),
+      client,
+      contact: document.getElementById('trContact').value.trim(),
+      purpose: document.getElementById('trPurpose').value.trim(),
+      status,
+      result: resultText,
+      nextAction: document.getElementById('trNextAction').value.trim(),
+      cost: Number(document.getElementById('trCost').value || 0)
+    };
+
+    const idx = appData.trips.findIndex(x => x.id === obj.id);
+    if (idx > -1) appData.trips[idx] = obj;
+    else appData.trips.unshift(obj);
+
+    saveAll();
+    closeModal('modalTrip');
+    renderTripView();
+  }
+
+  function deleteTrip(id) {
+    if (!confirm('이 출장 내역을 삭제하시겠습니까?')) return;
+    appData.trips = (appData.trips || []).filter(x => x.id !== id);
+    saveAll();
+    renderTripView();
+  }
+  // ==========================================
+  // [탭 5] 출장 보고서 인쇄 및 CSV 내보내기 (Part 2)
+  // ==========================================
+  function printTripList() {
+    window.print();
+  }
+
+  function printSingleTripFromModal() {
+    const id = Number(document.getElementById('editTripId').value);
+    if (!id) return alert('먼저 저장한 후 인쇄할 수 있습니다.');
+    printSingleTrip(id);
+  }
+
+  function printSingleTrip(id) {
+    const t = (appData.trips || []).find(x => x.id === id);
+    if (!t) return;
+    const period = (!t.endDate || t.startDate === t.endDate) ? t.startDate : `${t.startDate} ~ ${t.endDate}`;
+    const win = window.open('', '_blank', 'width=820,height=900');
+
+    const htmlParts = [
+      '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>출장 결과 보고서</title>',
+      '<style>',
+      'body { font-family: "Malgun Gothic", sans-serif; padding: 30px; color: #0f172a; }',
+      '.doc-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }',
+      'h1 { margin: 0; font-size: 24px; letter-spacing: 4px; }',
+      '.sign-table { border-collapse: collapse; font-size: 12px; }',
+      '.sign-table th, .sign-table td { border: 1px solid #0f172a; width: 65px; text-align: center; }',
+      '.sign-table th { background: #f1f5f9; height: 24px; }',
+      '.sign-table td { height: 52px; }',
+      '.report-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }',
+      '.report-table th, .report-table td { border: 1px solid #0f172a; padding: 10px 12px; }',
+      '.report-table th { background: #f1f5f9; width: 130px; text-align: center; font-weight: bold; }',
+      '.box-cell { height: 260px; vertical-align: top; white-space: pre-line; line-height: 1.6; }',
+      '@media print { body { padding: 10px; } }',
+      '</style></head><body>',
+      '<div class="doc-head">',
+      '  <div>',
+      '    <div style="font-size:12px; color:#64748b; margin-bottom:4px;">(주)애플항공조명 / 신기전선</div>',
+      '    <h1>출 장 결 과 보 고 서</h1>',
+      '  </div>',
+      '  <table class="sign-table">',
+      '    <tr><th>담 당</th><th>검 토</th><th>승 인</th></tr>',
+      '    <tr><td></td><td></td><td></td></tr>',
+      '  </table>',
+      '</div>',
+      '<table class="report-table">',
+      `  <tr><th>출장 기간</th><td>${esc(period)} (${esc(t.type || '당일출장')})</td><th>출장 지역</th><td>${esc(t.region || '-')}</td></tr>`,
+      `  <tr><th>방문처</th><td>${esc(t.client || '-')}</td><th>면담자/연락처</th><td>${esc(t.contact || '-')}</td></tr>`,
+      `  <tr><th>출장 목적</th><td colspan="3">${esc(t.purpose || '-')}</td></tr>`,
+      `  <tr><th>주요 미팅 및<br>현장 점검 결과</th><td colspan="3" class="box-cell">${esc(t.result || '(작성된 결과 내용이 없습니다.)')}</td></tr>`,
+      `  <tr><th>향후 조치 계획</th><td colspan="3">${esc(t.nextAction || '-')}</td></tr>`,
+      `  <tr><th>출장 경비</th><td>${Number(t.cost || 0) > 0 ? Number(t.cost).toLocaleString() + ' 원' : '-'}</td><th>진행 상태</th><td>${esc(t.status || '계획중')}</td></tr>`,
+      '</table>',
+      `<div style="text-align:right; font-size:12px; color:#475569;">출력일: ${new Date().toISOString().slice(0, 10)}</div>`,
+      '<script>window.onload = function() { window.print(); };<\/script>',
+      '</body></html>'
+    ];
+
+    win.document.write(htmlParts.join('\n'));
+    win.document.close();
+  }
+
+  function exportTripCSV() {
+    const rows = [['출장시작일', '출장종료일', '구분', '출장지역', '방문처', '면담자연락처', '출장목적', '결과내용', '향후조치', '출장경비', '상태']];
+    (appData.trips || []).forEach(t => {
+      rows.push([
+        t.startDate || '', t.endDate || '', t.type || '', t.region || '', t.client || '',
+        t.contact || '', t.purpose || '', (t.result || '').replace(/\n/g, ' '),
+        t.nextAction || '', t.cost || 0, t.status || ''
+      ]);
+    });
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `출장계획및보고_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  }
 
 
 </script>
